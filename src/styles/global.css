@@ -3728,3 +3728,561 @@ input:focus-visible {
 @media (max-width: 30rem) {
   .guided-tour-demo .result-cards { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Asistente paso a paso (PBI-22): pantalla completa, letra y botones grandes, como en los bocetos. */
+.guided-assistant {
+  position: fixed;
+  z-index: 1250;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  color: var(--ink);
+  background: #f1f5f3;
+  font-size: 1.15rem;
+}
+
+.guided-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  padding: max(0.85rem, env(safe-area-inset-top)) 1rem 0.85rem;
+  border-bottom: 1px solid #dfe7e3;
+  background: #fff;
+}
+
+.guided-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.guided-logo {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--green-dark);
+}
+
+.guided-logo svg,
+.guided-option svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+}
+
+.guided-progress {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.guided-progress p {
+  margin: 0;
+  color: var(--green-dark);
+  font-size: 1rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.guided-progress ol {
+  display: flex;
+  flex: 1;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guided-progress li {
+  flex: 1;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #d5e1dc;
+}
+
+.guided-progress li.is-done { background: var(--green-dark); }
+
+.guided-exit {
+  min-height: 3rem;
+  border: 2px solid #cbd8d2;
+  padding: 0 1rem;
+  color: var(--ink);
+  background: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.guided-body {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  width: min(100%, 52rem);
+  margin: 0 auto;
+  padding: 1.25rem 1rem max(1.5rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+
+.guided-conversation {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guided-exchange {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.guided-bubble {
+  max-width: 85%;
+  margin: 0;
+  border-radius: 1.1rem;
+  padding: 0.85rem 1.1rem;
+  line-height: 1.45;
+}
+
+.guided-bubble-assistant {
+  justify-self: start;
+  border: 1px solid #dfe7e3;
+  background: #fff;
+}
+
+.guided-bubble-user {
+  justify-self: end;
+  color: #fff;
+  background: var(--green-dark);
+}
+
+.guided-question,
+.guided-title {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.4;
+}
+
+.guided-question {
+  justify-self: start;
+  max-width: 100%;
+  border: 2px solid var(--green-dark);
+  border-radius: 1.1rem;
+  padding: 0.9rem 1.15rem;
+  background: #fff;
+}
+
+.guided-question:focus,
+.guided-title:focus { outline: none; }
+
+.guided-question:focus-visible,
+.guided-title:focus-visible {
+  outline: 3px solid rgba(47, 170, 115, 0.34);
+  outline-offset: 3px;
+}
+
+.guided-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+
+.guided-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 4.5rem;
+  border: 2px solid #cbd8d2;
+  border-radius: 1.1rem;
+  padding: 0.9rem 1rem;
+  color: var(--ink);
+  background: #fff;
+  font-size: 1.2rem;
+  font-weight: 750;
+  text-align: center;
+  cursor: pointer;
+}
+
+.guided-option[aria-pressed='true'] {
+  border-color: var(--green-dark);
+  color: #fff;
+  background: var(--green-dark);
+}
+
+.guided-option.is-recommended { border-color: var(--green-dark); }
+
+.guided-option small {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.guided-option:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.guided-link {
+  min-height: 2.75rem;
+  border: 0;
+  padding: 0 0.25rem;
+  color: var(--green-dark);
+  background: transparent;
+  font-size: 1.05rem;
+  font-weight: 750;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.guided-back { justify-self: center; }
+
+.guided-note {
+  margin: 0;
+  color: #4d5b6e;
+  font-size: 1rem;
+}
+
+.guided-assistant .form-message { font-size: 1.05rem; }
+
+.guided-search {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.guided-search label { font-weight: 750; }
+
+.guided-search input {
+  min-height: 3.5rem;
+  border: 2px solid #cbd8d2;
+  border-radius: 0.9rem;
+  padding: 0 1rem;
+  font-size: 1.2rem;
+}
+
+.guided-places {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guided-place {
+  width: 100%;
+  min-height: 3.5rem;
+  border: 2px solid #dfe7e3;
+  border-radius: 0.9rem;
+  padding: 0.6rem 1rem;
+  color: var(--ink);
+  background: #fff;
+  font-size: 1.1rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.guided-summary {
+  display: grid;
+  gap: 1rem;
+}
+
+.guided-summary ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guided-summary-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid #dfe7e3;
+  border-radius: 1rem;
+  padding: 0.85rem 1rem;
+  background: #fff;
+}
+
+.guided-summary-icon {
+  display: grid;
+  width: 1.75rem;
+  place-items: center;
+}
+
+.guided-summary-icon > span {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.guided-summary-destination .guided-summary-icon > span { background: var(--blue); }
+
+.guided-summary-text {
+  display: grid;
+  min-width: 0;
+}
+
+.guided-summary-text small {
+  color: #4d5b6e;
+  font-size: 0.95rem;
+}
+
+.guided-summary-text strong { overflow-wrap: anywhere; }
+
+.guided-confirm {
+  justify-self: center;
+  width: min(100%, 26rem);
+  min-height: 3.75rem;
+  border: 0;
+  color: #fff;
+  background: var(--green-dark);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.guided-confirm:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.guided-summary > .guided-note { text-align: center; }
+
+/* «Señalarlo en el mapa»: un aviso arriba, sin tapar el zoom (arriba a la derecha) ni el mapa. */
+.guided-map-notice {
+  position: fixed;
+  z-index: 1250;
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: 50%;
+  display: grid;
+  gap: 0.5rem;
+  width: min(calc(100% - 6rem), 30rem);
+  border: 2px solid var(--green-dark);
+  border-radius: 1rem;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  box-shadow: 0 0.75rem 2rem rgba(24, 48, 39, 0.2);
+  font-size: 1.1rem;
+  transform: translateX(-50%);
+}
+
+.guided-map-notice p { margin: 0; }
+
+.guided-map-notice .secondary-button {
+  min-height: 3rem;
+  border: 2px solid #cbd8d2;
+  background: #fff;
+  cursor: pointer;
+}
+
+.guided-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  border: 2px solid var(--green-dark);
+  border-radius: 0.9rem;
+  color: var(--green-dark);
+  background: #fff;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.guided-open svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+}
+
+@media (min-width: 56.25rem) {
+  .guided-header {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    padding: 1rem 2rem;
+  }
+
+  .guided-progress {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: center;
+    width: min(100%, 34rem);
+  }
+
+  .guided-header h2 { font-size: 1.6rem; }
+
+  .guided-body { padding-top: 2rem; }
+}
+
+/* En el móvil, «Te ayudo paso a paso» va en su propia fila, debajo de «WeatherMapZ» y pegado a la
+   izquierda, también con el panel plegado; los campos de origen y destino bajan una fila. */
+@media (max-width: 56.24rem) {
+  .route-form > .guided-open {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+    min-height: 2.5rem;
+    padding: 0 0.85rem;
+    font-size: 0.95rem;
+  }
+
+  .route-form > .point-list { grid-row: 3; }
+}
+
+/* «Tu ruta está lista» (PBI-22, #210): una hoja abajo en el móvil y un panel a la izquierda en el
+   escritorio, con la ruta del mapa a la vista. */
+.guided-result {
+  position: fixed;
+  z-index: 1250;
+  right: 0.65rem;
+  bottom: max(0.65rem, env(safe-area-inset-bottom));
+  left: 0.65rem;
+  display: grid;
+  gap: 0.85rem;
+  max-height: min(64vh, 36rem);
+  overflow-y: auto;
+  border: 1px solid #dfe7e3;
+  border-radius: 1.2rem;
+  padding: 1rem;
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 0.75rem 2rem rgba(24, 48, 39, 0.22);
+  font-size: 1.1rem;
+}
+
+.guided-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.guided-result-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.guided-result-body {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.guided-result-title {
+  margin: 0;
+  font-size: 1.9rem;
+  line-height: 1.15;
+}
+
+.guided-result-title:focus { outline: none; }
+
+.guided-result-title:focus-visible {
+  outline: 3px solid rgba(47, 170, 115, 0.34);
+  outline-offset: 3px;
+}
+
+.guided-result-extra {
+  margin: 0;
+  color: #4d5b6e;
+}
+
+.guided-reasons {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guided-reasons li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.85rem;
+}
+
+.guided-reasons p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.guided-reason-icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 0.85rem;
+  background: #eef4f8;
+}
+
+.guided-no-better {
+  display: grid;
+  gap: 0.6rem;
+  border-radius: 1rem;
+  padding: 0.85rem 1rem;
+  background: #f1f5f3;
+}
+
+.guided-no-better p { margin: 0; }
+
+.guided-try {
+  justify-self: start;
+  min-height: 3.25rem;
+  font-size: 1.1rem;
+}
+
+.guided-result-actions {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.guided-start {
+  min-height: 3.5rem;
+  border: 0;
+  color: #fff;
+  background: var(--green-dark);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.guided-change {
+  min-height: 3.25rem;
+  border: 2px solid #cbd8d2;
+  color: var(--ink);
+  background: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.guided-result-actions .guided-link { justify-self: center; }
+
+@media (min-width: 56.25rem) {
+  .guided-result {
+    top: 1rem;
+    right: auto;
+    bottom: 1rem;
+    left: 1rem;
+    width: min(28rem, calc(100vw - 2rem));
+    max-height: none;
+    align-content: start;
+    padding: 1.4rem;
+  }
+}
+
+/* Como «Iniciar ruta»: en un ordenador no se ofrece la navegación GPS. */
+@media (min-width: 56.25rem) and (hover: hover) and (pointer: fine) {
+  .guided-start { display: none; }
+}

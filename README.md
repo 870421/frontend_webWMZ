@@ -38,6 +38,11 @@ origen y destino con el autocompletado, calcular la ruta más rápida (todo en �
 después la de «Según el tiempo», con su motivo y la comparación «Tu ruta» / «La más rápida». Decisión: ADR-034 del `docs/DECISIONS.md`
 del workspace.
 
+Otro test (`e2e/guided-assistant.spec.js`) recorre el asistente paso a paso de la PBI-22: origen y
+destino con el buscador (y el mismo sitio rechazado), el tiempo de ahora antes de las preguntas, el
+resumen con un cambio, la ruta calculada por el backend en «Tu ruta está lista», «Cambiar alguna
+respuesta» y salir con las respuestas como preferencias del panel; sin llamar al modelo de lenguaje.
+
 ```bash
 npm run e2e:install   # una vez: descarga Chromium para Playwright
 npm run e2e           # prepara la base de datos y ejecuta el test
@@ -208,6 +213,36 @@ cambia nada.
   lectores de pantalla). A 320 px se oculta el logo para que quepa todo.
 - Al calcular, el panel se pliega y la hoja solo enseña el resultado; «Ruta» vuelve a mostrar las
   preguntas.
+
+## Comprobaciones de la PBI-22 (asistente paso a paso)
+
+Un asistente sin IA para calcular una ruta respondiendo preguntas de una en una, pensado para
+personas mayores o con poca experiencia digital (ADR-039: ver DECISIONS.md en la carpeta docs del
+Drive del equipo). Código: `src/features/guided-assistant/`. Se diferencia de Cierzo (PBI-9.2), que
+ajusta con IA una ruta ya calculada a partir de lo que el usuario escribe.
+
+- Botón «Te ayudo paso a paso» arriba del panel de ruta (en el móvil, en su propia fila debajo de
+  «WeatherMapZ»). Abre el asistente a pantalla completa con la bienvenida y «Pregunta 1 de 6»;
+  mientras está abierto se ocultan el panel de ruta y Cierzo.
+- Seis preguntas con botones grandes y las respuestas anteriores como conversación: origen y destino
+  («Desde donde estoy ahora», «Escribir el nombre del sitio» con los lugares recientes, o «Señalarlo
+  en el mapa», que deja un aviso arriba y nombra el punto), sombra o sol, viento, parques y minutos.
+  Con las tres preferencias en «Me da igual» no se preguntan los minutos.
+- Antes de sombra o sol y del viento se dice el tiempo de ahora («Hoy hace frío, 6 °C.», «Ahora el
+  viento sopla a 8 km/h.»); la respuesta que recomienda «Según el tiempo de hoy» lleva «Recomendado
+  con el tiempo de hoy». «Me da igual» y los parques no se recomiendan.
+- Errores con salida: GPS denegado (ofrece las otras formas), búsqueda sin resultados, punto fuera de
+  Zaragoza, el mismo sitio como origen y destino (a menos de 20 m, o con el mismo nombre a menos de
+  300 m) y fallo del cálculo (se queda en el resumen con las respuestas).
+- Resumen «Esto es lo que me has dicho» con «Cambiar» en cada respuesta y «Buscar mi ruta».
+- «Tu ruta está lista» (panel a la izquierda en escritorio, hoja abajo en móvil, con la ruta en el
+  mapa): «16 minutos andando», «Solo 1 minuto más que el camino más rápido» y por qué, con las frases
+  de la PBI-19; sin ruta mejor, el motivo y «Probar con +N min». Botones «Empezar a caminar» (solo en
+  móvil y tablet), «Cambiar alguna respuesta», «Ver más detalles» y «Salir».
+- Hasta «Buscar mi ruta» nada cambia en la app: salir (o Escape) deja la ruta y las preferencias como
+  estaban. Al confirmar, las respuestas pasan a ser las preferencias de la cuenta.
+- Teclado y lectores de pantalla: el foco va a cada pregunta, Tab no sale del asistente, Escape lo
+  cierra y al salir el foco vuelve al botón.
 
 ## Comprobaciones de la PBI-19 (explicación en lenguaje claro)
 
