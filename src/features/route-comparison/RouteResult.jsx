@@ -177,7 +177,8 @@ function fastestTradeOff(comparison, factors) {
   return `${savedText}, pero ${list}.`;
 }
 
-function noBetterText(comparison) {
+// Also the result of the guided assistant (PBI-22).
+export function noBetterText(comparison) {
   if (comparison.status === 'fastest_only') {
     return 'Con tus preferencias no hace falta desviarse: esta es la ruta más rápida.';
   }
