@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppShell } from '../components/layout/AppShell.jsx';
 import { MapView } from '../features/map/MapView.jsx';
 import { isInsideZaragoza, OUTSIDE_ZARAGOZA_MESSAGE } from '../features/map/zaragozaArea.js';
+import { GuidedAssistant } from '../features/guided-assistant/GuidedAssistant.jsx';
+import { useGuidedAssistant } from '../features/guided-assistant/useGuidedAssistant.js';
 import { AssistantFab } from '../features/route-assistant/AssistantFab.jsx';
 import { RouteAssistant } from '../features/route-assistant/RouteAssistant.jsx';
 import { useRouteAssistant } from '../features/route-assistant/useRouteAssistant.js';
@@ -21,11 +23,14 @@ import { useRouteHistory } from '../features/route-history/useRouteHistory.js';
 import { useRoutePoints } from '../features/route-search/useRoutePoints.js';
 import { WeatherPanel } from '../features/weather/WeatherPanel.jsx';
 import { GuidedTour, TOUR_STEPS } from '../features/tutorial/GuidedTour.jsx';
+import { reversePlace } from '../services/api/geocodingApi.js';
 
 const ignoreMapPoint = () => {};
 // The route chosen with the preferences (or the weather) is "Tu ruta", as in the sketches of the
 // team (Mejoras_S4); the other one is "La más rápida".
 const ALTERNATIVE_LABEL = 'Tu ruta';
+const GUIDED_ROUTE_ERROR_MESSAGE =
+  'No he podido buscar la ruta ahora mismo. Vuelve a intentarlo o cambia alguna respuesta.';
 
 // What a route is calculated with: the answers and the minutes, without «Según el tiempo de hoy».
 function answersAndMinutes({ sunShade, avoidWind, preferParks, extraMinutes }) {
@@ -44,6 +49,9 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
   const { preferences } = routePreferences;
   const routeHistory = useRouteHistory();
   const routeAssistant = useRouteAssistant();
+  // The guided assistant (PBI-22): its answers are a draft until «Buscar mi ruta».
+  const guided = useGuidedAssistant();
+  const [isGuidedSearching, setIsGuidedSearching] = useState(false);
   // Which of the two calculated routes is shown: the fastest one or the one chosen with the weights.
   const [shownRoute, setShownRoute] = useState('shaded');
   const [solarDateTime, setSolarDateTime] = useState(getZaragozaDateTime);
@@ -168,7 +176,10 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
   // The floating button of the assistant (#179): only with a calculated route on screen and not while
   // walking it.
   const showsAssistant =
-    Boolean(activeRoute) && routePlanner.status !== 'loading' && !navigation.isActive;
+    Boolean(activeRoute) &&
+    routePlanner.status !== 'loading' &&
+    !navigation.isActive &&
+    !guided.isOpen;
 
   // A new answer means another route: the calculated ones go away. Shade, sun or the wind chosen by
   // hand also turn «Según el tiempo de hoy» off (useRoutePreferences).
@@ -198,6 +209,39 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
       ...dateTime,
     });
     if (result) routeHistory.recordPlaces([origin, destination]);
+    return result;
+  }
+
+  // A tap on the map while the guided assistant asks for a place is its answer. The point works with
+  // its coordinates at once; its name replaces them when it arrives, as in the panel.
+  async function answerGuidedFromMap(point) {
+    const { step } = guided;
+    const mapPoint = { lat: point.lat, lng: point.lng, source: 'map' };
+    guided.answer(mapPoint);
+    try {
+      const { place } = await reversePlace(mapPoint);
+      if (place?.label) guided.nameAnswer(step, mapPoint, place.label);
+    } catch {
+      // Keeps the coordinates.
+    }
+  }
+
+  // «Buscar mi ruta»: the answers become the points and the preferences of the app, and the route is
+  // calculated now with the same services as from the panel; then «Tu ruta está lista» (#210). If it
+  // fails, the assistant says so on its summary and the answers stay.
+  async function confirmGuided() {
+    const { origin, destination, preferences: answers } = guided.request(preferences.extraMinutes);
+    geolocation.clearGeolocationMessage();
+    routePlanner.clearRoutes();
+    if (!routePoints.setTrip(origin, destination)) return;
+    const applied = routePreferences.change(answers);
+    const now = getZaragozaDateTime();
+    setSolarDateTime(now);
+    setIsGuidedSearching(true);
+    const result = await calculateRoute(origin, destination, now, applied);
+    setIsGuidedSearching(false);
+    if (result) guided.showResult();
+    else guided.fail(GUIDED_ROUTE_ERROR_MESSAGE);
   }
 
   // «Probar con +N min» (PBI-19): the suggested minutes become the user's and the route is calculated
@@ -205,6 +249,19 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
   function trySuggestion(minutes) {
     const answers = routePreferences.change({ extraMinutes: minutes });
     calculateRoute(routePoints.origin, routePoints.destination, solarDateTime, answers);
+  }
+
+  // «Probar con +N min» from the result of the assistant: the same as from the panel (PBI-19), and the
+  // summary of the assistant keeps the new minutes.
+  function tryGuidedSuggestion(minutes) {
+    guided.setAnswer('extraMinutes', minutes);
+    trySuggestion(minutes);
+  }
+
+  // «Empezar a caminar»: the GPS navigation of the route on the map (PBI-16), without the assistant.
+  function startGuidedRoute() {
+    guided.close();
+    navigation.start();
   }
 
   // The answers of the route on screen: the assistant's or the user's (marked by the weather or not).
@@ -255,6 +312,25 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
       weather={<WeatherPanel />}
       overlay={
         <>
+          <GuidedAssistant
+            assistant={guided}
+            recentPlaces={routeHistory.places}
+            onConfirm={confirmGuided}
+            isConfirming={isGuidedSearching || routePlanner.status === 'loading'}
+            result={
+              routePlanner.comparison ??
+              (routePlanner.fastest && {
+                status: 'fastest_only',
+                fastest: routePlanner.fastest,
+                shaded: null,
+                preferences: answersAndMinutes(preferences),
+              })
+            }
+            resultError={routePlanner.errorMessage}
+            onStart={startGuidedRoute}
+            onTrySuggestion={tryGuidedSuggestion}
+            onShowDetails={guided.close}
+          />
           {tourStep !== null && (
             <GuidedTour
               step={tourStep}
@@ -286,7 +362,11 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
           focusPoint={routePoints.lastSelectedPoint}
           // While walking a route, a tap on the map must not change it.
           onSelectPoint={
-            navigation.isActive ? ignoreMapPoint : withSelectionUpdated(routePoints.selectPoint)
+            // While walking a route a tap does nothing; while the guided assistant asks for a place,
+            // the tap is its answer.
+            (navigation.isActive && ignoreMapPoint) ||
+            (guided.isPickingOnMap && answerGuidedFromMap) ||
+            withSelectionUpdated(routePoints.selectPoint)
           }
           origin={routePoints.origin}
           fastestRoute={routePlanner.fastest}
@@ -318,7 +398,11 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
         />
       }
       sidebar={
-        navigation.isActive ? (
+        // While the guided assistant is open it is the only panel: the route panel would repeat its
+        // result behind it (and a screen reader would read both), and hidden it leaves more map to
+        // point at a place.
+        !guided.isOpen &&
+        (navigation.isActive ? (
           <NavigationPanel
             progress={navigation.progress}
             signalLost={navigation.signalLost}
@@ -333,6 +417,7 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
               geolocation={geolocation.geolocation}
               onClearGeolocationMessage={geolocation.clearGeolocationMessage}
               onCalculateRoute={() => calculateRoute(routePoints.origin, routePoints.destination)}
+              onOpenGuidedAssistant={guided.open}
               originInput={routePoints.originInput}
               destinationInput={routePoints.destinationInput}
               onEditPoint={withSelectionUpdated(routePoints.editPoint)}
@@ -394,7 +479,7 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
               }
             />
           </>
-        )
+        ))
       }
     />
   );
