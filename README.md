@@ -243,6 +243,8 @@ ajusta con IA una ruta ya calculada a partir de lo que el usuario escribe.
   estaban. Al confirmar, las respuestas pasan a ser las preferencias de la cuenta.
 - Teclado y lectores de pantalla: el foco va a cada pregunta, Tab no sale del asistente, Escape lo
   cierra y al salir el foco vuelve al botón.
+- El tutorial de la PBI-20 lo presenta en su segundo paso, «¿Prefieres que te guíe?», resaltando el
+  botón (`data-tour="guided-assistant"`).
 
 ## Comprobaciones de la PBI-19 (explicación en lenguaje claro)
 

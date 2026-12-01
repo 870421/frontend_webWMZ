@@ -13,6 +13,13 @@ export const TOUR_STEPS = [
     text: 'Elige de dónde sales y adónde quieres llegar. Puedes escribir una dirección, usar tu ubicación o tocar el mapa.',
   },
   {
+    // The guided assistant (PBI-22): the same route, one question at a time.
+    id: 'guided-assistant',
+    target: '[data-tour="guided-assistant"]',
+    title: '¿Prefieres que te guíe?',
+    text: 'Pulsa «Te ayudo paso a paso» y te preguntaré de una en una de dónde sales, adónde vas y cómo prefieres ir, con botones grandes. Al final te enseño la ruta y por qué te conviene. Puedes volver atrás o salir cuando quieras sin perder nada.',
+  },
+  {
     id: 'preferences',
     target: '[data-tour="preferences"]',
     title: 'Elige cómo quieres ir',

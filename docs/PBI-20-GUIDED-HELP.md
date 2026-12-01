@@ -6,8 +6,8 @@ o sol, viento y parques (explica qué hace «Evitar el viento» y qué hace «Po
 adicional. Se pueden activar con ratón o teclado; el texto se cierra al pulsar fuera o Escape. Al
 pasar el ratón solo se oscurece el icono, sin círculo de fondo.
 
-El tutorial se inicia la primera vez que una cuenta autenticada abre la aplicación. Consta de nueve
-pasos: origen y destino; preferencias; «Según el tiempo de hoy»; tiempo adicional; «Calcula y
+El tutorial se inicia la primera vez que una cuenta autenticada abre la aplicación. Consta de diez
+pasos: origen y destino; el asistente «Te ayudo paso a paso» (PBI-22); preferencias; «Según el tiempo de hoy»; tiempo adicional; «Calcula y
 compara», con una simulación de la comparación (rutas de ejemplo que se pueden elegir); navegación;
 tiempo actual, que despliega y resalta el panel «Tiempo ahora»; favoritos en el perfil; y cómo
 repetir el tutorial desde el perfil. Se puede avanzar, retroceder o saltar, y se vuelve a abrir desde
@@ -18,7 +18,9 @@ reposicionan al cambiar el tamaño o desplazar la pantalla.
 Mejoras tras la revisión del equipo (rama `feature/mejoras-tutorial`): se retiran el botón «Te ayudo
 paso a paso» del panel, la fila «Ayuda sobre cómo elegir los puntos» (en móvil pisaba la cabecera) y
 los botones de información sueltos junto a «Calcular ruta» e «Iniciar ruta»; y se quitan los puntos
-de progreso de la tarjeta, que en el último paso formaban una barra (queda «Paso N de 9»).
+de progreso de la tarjeta, que en el último paso formaban una barra (queda «Paso N de 9»). Con la
+PBI-22 vuelve un botón «Te ayudo paso a paso», ahora con un asistente real, y el tutorial le dedica
+el segundo paso («¿Prefieres que te guíe?»): son diez pasos.
 
 El menú del perfil también abre Favoritos. Se ha retirado el botón duplicado del panel izquierdo;
 el diálogo de favoritos conserva sus operaciones y comportamiento.
