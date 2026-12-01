@@ -488,6 +488,7 @@ export function RouteSearchPanel({
             type="button"
             className="guided-open"
             data-guided-open
+            data-tour="guided-assistant"
             onClick={onOpenGuidedAssistant}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">

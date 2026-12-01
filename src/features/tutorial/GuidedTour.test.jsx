@@ -23,6 +23,7 @@ describe('GuidedTour', () => {
     renderStep('points', { onNext: next, onSkip: skip });
     expect(TOUR_STEPS.map((step) => step.id)).toEqual([
       'points',
+      'guided-assistant',
       'preferences',
       'weather-today',
       'extra-time',
@@ -36,7 +37,7 @@ describe('GuidedTour', () => {
       'aria-modal',
       'true'
     );
-    expect(screen.getByText('Paso 1 de 9')).toBeInTheDocument();
+    expect(screen.getByText('Paso 1 de 10')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     expect(next).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole('button', { name: 'Saltar tutorial' }));
@@ -49,6 +50,15 @@ describe('GuidedTour', () => {
     renderStep('preferences', { onSkip: skip });
     await user.keyboard('{Escape}');
     expect(skip).toHaveBeenCalledTimes(1);
+  });
+
+  it('presents the guided assistant (PBI-22) right after the points, pointing at its button', () => {
+    renderStep('guided-assistant');
+    expect(screen.getByRole('dialog', { name: '¿Prefieres que te guíe?' })).toHaveTextContent(
+      'Pulsa «Te ayudo paso a paso»'
+    );
+    expect(screen.getByText('Paso 2 de 10')).toBeInTheDocument();
+    expect(TOUR_STEPS[stepIndex('guided-assistant')].target).toBe('[data-tour="guided-assistant"]');
   });
 
   it('explains «Según el tiempo de hoy» on its own step', () => {
