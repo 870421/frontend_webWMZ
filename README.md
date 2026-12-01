@@ -290,6 +290,12 @@ con `POST /api/routes/preferred`, las respuestas marcadas y los minutos de la ba
 
 ## Comprobaciones de la PBI-18 (preferencias sencillas)
 
+Al activar alguna preferencia, durante el cálculo se anuncia «Buscando y comparando rutas según
+tus preferencias». En el mapa aparecen la rápida y la recomendada, si hay una que cumple el
+margen, con la explicación de la elección. La prueba E2E usa un proveedor simulado que, al
+pedir tres recorridos, devuelve una copia de la rápida y una tercera ruta que gana al pedir
+«Por parques». Las puntuaciones las calcula el backend sobre el dataset de PostGIS de prueba.
+
 Las rutas guardadas se sustituyen por preguntas sencillas con los textos y los iconos de los bocetos
 del equipo (Mejoras_S4). El backend traduce las respuestas a pesos (ADR-036: ver DECISIONS.md en la
 carpeta docs del Drive del equipo); en la interfaz no se ven pesos ni porcentajes. Código:

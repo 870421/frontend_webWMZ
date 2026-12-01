@@ -38,7 +38,7 @@ export function MapView({
         scrollWheelZoom
       >
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Rutas: <a href="https://openrouteservice.org/">OpenRouteService</a> by HeiGIT'
           bounds={MAP_BOUNDS}
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />

@@ -68,7 +68,11 @@ async function directions(request, response) {
   }
   requests.directions += 1;
   const body = JSON.parse((await readBody(request)) || '{}');
-  const routes = body.alternative_routes ? [ROUTES.fastest, ROUTES.alternative] : [ROUTES.fastest];
+  const routes = [ROUTES.fastest];
+  if (body.alternative_routes) {
+    if (body.alternative_routes.target_count === 3) routes.push(ROUTES.fastest);
+    routes.push(ROUTES.alternative);
+  }
   send(response, 200, { type: 'FeatureCollection', features: routes.map(routeFeature) });
 }
 

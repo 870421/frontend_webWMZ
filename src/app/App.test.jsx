@@ -669,7 +669,7 @@ describe('App', () => {
         expect.objectContaining({ preferences: { ...ANSWERS, preferParks: true } }),
         { signal: expect.any(AbortSignal) }
       );
-      expect(screen.getByRole('status')).toHaveTextContent('Calculando la ruta «Tu ruta»');
+      expect(screen.getByRole('status')).toHaveTextContent('Buscando y comparando rutas');
     });
 
     it('folds the questions into a summary once the route is calculated', async () => {

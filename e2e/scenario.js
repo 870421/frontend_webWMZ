@@ -59,4 +59,4 @@ export const TREES = [
   ['E2E_TREE_2', [-0.88068, 41.654]],
   ['E2E_TREE_3', [-0.88068, 41.6545]],
 ];
-export const GREEN_AREAS = [['E2E_PARK_1', [-0.88055, 41.6533, -0.8803, 41.6547]]];
+export const GREEN_AREAS = [['E2E_PARK_1', [-0.8807, 41.6533, -0.88045, 41.6547]]];

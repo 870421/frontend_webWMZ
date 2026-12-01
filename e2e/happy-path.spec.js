@@ -161,6 +161,20 @@ test('sign up, keep the preferences, choose the points and compare the routes', 
     detail.getByRole('row', { name: /^Exposición al viento/ }).getByRole('cell')
   ).toHaveText(/^\d+$/);
 
+  // With the greener route preferred, the result must be the full third feature from Directions.
+  await page.getByRole('button', { name: 'Cambiar preferencias', exact: true }).click();
+  await avoidWind.uncheck();
+  await page.getByRole('checkbox', { name: 'Por parques' }).check();
+  await page.getByRole('button', { name: 'Calcular ruta', exact: true }).click();
+  const greener = page.getByRole('region', { name: /^Tu ruta · / });
+  await expect(greener).toBeVisible();
+  await expect(greener.getByRole('button', { name: /^Tu ruta/ })).toContainText('Verde');
+  await expect(greener.getByRole('list', { name: 'Por qué esta ruta' })).toContainText(
+    'Parque de Prueba'
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('button', { name: 'Iniciar ruta', exact: true })).toBeVisible();
+
   // Nothing left the machine: the browser only reached the frontend and the backend only reached
   // the fake services, which saw the expected calls and nothing else.
   expect(blocked).toEqual([]);
