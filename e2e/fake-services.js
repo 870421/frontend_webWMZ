@@ -1,6 +1,5 @@
 // Fake external services of the end-to-end test (#161, ADR-034): OpenRouteService (directions and
-// Pelias geocoding), Open-Meteo and the language model of the assistant. The backend reaches them
-// through its *_BASE_URL variables, so the test never calls a real provider nor uses a real key.
+// Pelias geocoding) and Open-Meteo. The backend reaches them through its *_BASE_URL variables, so the test never calls a real provider nor uses a real key.
 // Any other path answers 404 and is reported in /__requests, so the test can fail on it.
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
@@ -10,7 +9,7 @@ import { PLACES, ROUTES, WEATHER } from './scenario.js';
 export const FAKE_SERVICES_PORT = Number(process.env.E2E_FAKE_SERVICES_PORT || 4010);
 export const FAKE_ORS_KEY = 'e2e-fake-key';
 
-const requests = { directions: 0, autocomplete: 0, reverse: 0, weather: 0, llm: 0, unexpected: [] };
+const requests = { directions: 0, autocomplete: 0, reverse: 0, weather: 0, unexpected: [] };
 
 function send(response, status, body) {
   response.writeHead(status, { 'Content-Type': 'application/json' });
@@ -128,9 +127,6 @@ export function createFakeServices() {
       send(response, 200, { type: 'FeatureCollection', features: [] });
     } else if (route === 'GET /open-meteo/v1/forecast') weather(response);
     else {
-      // The assistant is not in the happy path: the backend runs without LLM_API_KEY. A call here
-      // would be a change in the backend worth noticing.
-      if (url.pathname.startsWith('/llm/')) requests.llm += 1;
       requests.unexpected.push(route);
       send(response, 404, { error: 'unexpected request' });
     }

@@ -5,9 +5,6 @@ import { MapView } from '../features/map/MapView.jsx';
 import { isInsideZaragoza, OUTSIDE_ZARAGOZA_MESSAGE } from '../features/map/zaragozaArea.js';
 import { GuidedAssistant } from '../features/guided-assistant/GuidedAssistant.jsx';
 import { useGuidedAssistant } from '../features/guided-assistant/useGuidedAssistant.js';
-import { AssistantFab } from '../features/route-assistant/AssistantFab.jsx';
-import { RouteAssistant } from '../features/route-assistant/RouteAssistant.jsx';
-import { useRouteAssistant } from '../features/route-assistant/useRouteAssistant.js';
 import { RouteResult } from '../features/route-comparison/RouteResult.jsx';
 import { RoutePreferences } from '../features/route-preferences/RoutePreferences.jsx';
 import { hasPreference } from '../features/route-preferences/preferenceTexts.js';
@@ -48,7 +45,6 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
   const routePreferences = useRoutePreferences();
   const { preferences } = routePreferences;
   const routeHistory = useRouteHistory();
-  const routeAssistant = useRouteAssistant();
   // The guided assistant (PBI-22): its answers are a draft until «Buscar mi ruta».
   const guided = useGuidedAssistant();
   const [isGuidedSearching, setIsGuidedSearching] = useState(false);
@@ -144,26 +140,12 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
     };
   }
 
-  // The route on screen. An answer of the route assistant (PBI-9.2) only counts while the route it
-  // belongs to is shown: choosing another route, other points or another time leaves it behind.
-  const shownComparisonOrRoute = routePlanner.comparison ?? routePlanner.fastest;
-  const assistantIsCurrent =
-    Boolean(shownComparisonOrRoute) && routeAssistant.route === shownComparisonOrRoute;
-  // The last weights the assistant applied, while their route is the one on screen (a later notice
-  // or error keeps them).
-  const adjustment =
-    routePlanner.comparison && routeAssistant.applied?.comparison === routePlanner.comparison
-      ? routeAssistant.applied.assistant
-      : null;
   // The answers decide how "Calcular ruta" works and whether a date is asked for: with every answer
-  // indifferent only the fastest route is calculated (PBI-18). The type on screen follows the
-  // assistant's answers when it changed them.
-  const chosenRouteType = hasPreference(preferences) ? 'shaded' : 'fastest';
-  let routeType = chosenRouteType;
-  if (adjustment) routeType = hasPreference(adjustment.after) ? 'shaded' : 'fastest';
+  // indifferent only the fastest route is calculated (PBI-18).
+  const routeType = hasPreference(preferences) ? 'shaded' : 'fastest';
   // Only shade and sun depend on the date and time; «Según el tiempo de hoy» is the weather of now.
   const asksSolarDateTime =
-    !routePreferences.byWeather && chosenRouteType === 'shaded' && preferences.sunShade !== 'any';
+    !routePreferences.byWeather && routeType === 'shaded' && preferences.sunShade !== 'any';
   const alternativeLabel = ALTERNATIVE_LABEL;
   const selectedRouteType =
     routeType === 'shaded' && shownRoute === 'shaded' && routePlanner.shaded ? 'shaded' : 'fastest';
@@ -173,13 +155,6 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
   const selectedStepGeometry =
     selectedStepIndex === null ? null : getStepGeometry(activeRoute, selectedStepIndex);
   const navigation = useRouteNavigation(activeRoute);
-  // The floating button of the assistant (#179): only with a calculated route on screen and not while
-  // walking it.
-  const showsAssistant =
-    Boolean(activeRoute) &&
-    routePlanner.status !== 'loading' &&
-    !navigation.isActive &&
-    !guided.isOpen;
 
   // A new answer means another route: the calculated ones go away. Shade, sun or the wind chosen by
   // hand also turn «Según el tiempo de hoy» off (useRoutePreferences).
@@ -262,33 +237,6 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
   function startGuidedRoute() {
     guided.close();
     navigation.start();
-  }
-
-  // The answers of the route on screen: the assistant's or the user's (marked by the weather or not).
-  function currentPreferences() {
-    return adjustment ? adjustment.after : answersAndMinutes(preferences);
-  }
-
-  // "Usar como mis preferencias": the assistant's answers become the user's. The route on screen
-  // already is theirs, so it stays.
-  async function usePreferences(answers) {
-    await routePreferences.replace(answers);
-  }
-
-  // The assistant recalculates the route of the same points; if it fails, the route stays.
-  async function askAssistant(message) {
-    const result = await routeAssistant.ask(shownComparisonOrRoute, {
-      origin: routePoints.origin,
-      destination: routePoints.destination,
-      // The date and time chosen by the user, if they chose one; otherwise the backend uses now.
-      ...(asksSolarDateTime ? solarDateTime : {}),
-      message,
-      preferences: currentPreferences(),
-    });
-    if (result?.comparison) {
-      setShownRoute('shaded');
-      routePlanner.showComparison(result.comparison);
-    }
   }
 
   // A favourite trip is calculated again for now, with the route type chosen.
@@ -377,24 +325,6 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
           navigationPosition={navigation.position}
           followNavigation={navigation.followsPosition}
           onNavigationDrag={navigation.pauseFollowing}
-          assistantButton={
-            showsAssistant ? (
-              <AssistantFab isAdjusted={Boolean(adjustment)}>
-                {(draft) => (
-                  <RouteAssistant
-                    status={assistantIsCurrent ? routeAssistant.status : 'idle'}
-                    result={assistantIsCurrent ? routeAssistant.result : null}
-                    applied={adjustment}
-                    errorMessage={routeAssistant.errorMessage}
-                    canUsePreferences={!routePreferences.loadFailed}
-                    onAsk={askAssistant}
-                    onUsePreferences={usePreferences}
-                    {...draft}
-                  />
-                )}
-              </AssistantFab>
-            ) : null
-          }
         />
       }
       sidebar={

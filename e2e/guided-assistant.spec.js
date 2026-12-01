@@ -131,10 +131,9 @@ test('asks one question at a time, calculates the route and keeps the answers', 
   await expect(page.getByRole('checkbox', { name: 'Evitar el viento' })).toBeChecked();
   await expect(page.getByRole('radio', { name: 'Me da igual' })).toBeChecked();
 
-  // Nothing left the machine and no AI was asked.
+  // Nothing left the machine.
   expect(blocked).toEqual([]);
   const calls = await (await request.get(`${FAKE_SERVICES_URL}/__requests`)).json();
   expect(calls.directions).toBeGreaterThan(0);
-  expect(calls.llm).toBe(0);
   expect(calls.unexpected).toEqual([]);
 });

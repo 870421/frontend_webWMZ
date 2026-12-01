@@ -137,18 +137,6 @@ export function useRoutePreferences() {
     }
   }
 
-  /** Replaces every answer (the assistant's "Usar como mis preferencias") and waits for the save. */
-  async function replace(answers) {
-    if (state.status !== 'ready') {
-      throw new Error('No se han podido cargar tus preferencias: no se pueden guardar ahora.');
-    }
-    const preferences = { ...answers, byWeather: false };
-    stopWeather();
-    latestRef.current = { ...latestRef.current, preferences };
-    setState((current) => ({ ...current, preferences }));
-    await save(preferences);
-  }
-
   return {
     preferences: state.preferences,
     byWeather: state.preferences.byWeather,
@@ -158,6 +146,5 @@ export function useRoutePreferences() {
     saveError: state.saveError,
     change,
     toggleWeather,
-    replace,
   };
 }

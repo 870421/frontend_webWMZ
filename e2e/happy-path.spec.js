@@ -161,17 +161,6 @@ test('sign up, keep the preferences, choose the points and compare the routes', 
     detail.getByRole('row', { name: /^Exposición al viento/ }).getByRole('cell')
   ).toHaveText(/^\d+$/);
 
-  // The assistant opens from its floating button over the map (#179): focus in the request field,
-  // Escape closes it and the focus goes back to the button. Nothing is asked to the model.
-  const assistantButton = page.getByRole('button', { name: 'Abrir Cierzo, el asistente de rutas' });
-  await expect(assistantButton).toBeVisible();
-  await assistantButton.click();
-  const assistant = page.getByRole('dialog', { name: 'Cierzo · Asistente de rutas' });
-  await expect(assistant.getByLabel('Pide a Cierzo un ajuste de la ruta')).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(assistant).toBeHidden();
-  await expect(assistantButton).toBeFocused();
-
   // Nothing left the machine: the browser only reached the frontend and the backend only reached
   // the fake services, which saw the expected calls and nothing else.
   expect(blocked).toEqual([]);
@@ -179,6 +168,5 @@ test('sign up, keep the preferences, choose the points and compare the routes', 
   expect(calls.autocomplete).toBeGreaterThan(0);
   expect(calls.directions).toBeGreaterThanOrEqual(2);
   expect(calls.weather).toBeGreaterThan(0);
-  expect(calls.llm).toBe(0);
   expect(calls.unexpected).toEqual([]);
 });

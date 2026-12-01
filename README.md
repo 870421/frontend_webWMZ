@@ -41,7 +41,7 @@ del workspace.
 Otro test (`e2e/guided-assistant.spec.js`) recorre el asistente paso a paso de la PBI-22: origen y
 destino con el buscador (y el mismo sitio rechazado), el tiempo de ahora antes de las preguntas, el
 resumen con un cambio, la ruta calculada por el backend en «Tu ruta está lista», «Cambiar alguna
-respuesta» y salir con las respuestas como preferencias del panel; sin llamar al modelo de lenguaje.
+respuesta» y salir con las respuestas como preferencias del panel.
 
 ```bash
 npm run e2e:install   # una vez: descarga Chromium para Playwright
@@ -61,8 +61,7 @@ Qué se levanta (todo en `e2e/`):
 - **Frontend real** con Vite en el puerto 5174.
 - **Servicios externos falsos** (`fake-services.js`, puerto 4010): OpenRouteService (rutas y
   autocompletado) y Open-Meteo, con un tiempo templado y cierzo fuerte para que el motivo de la ruta
-  recomendada no dependa de la hora. El backend corre sin clave del asistente, así que no llama al
-  modelo de lenguaje. En el navegador, las teselas del mapa se sirven vacías y cualquier otra
+  recomendada no dependa de la hora. En el navegador, las teselas del mapa se sirven vacías y cualquier otra
   petición fuera del frontend hace fallar el test.
 
 Ninguna clave real llega al test: el backend arranca con `ORS_API_KEY` falsa y el resto de claves
@@ -218,12 +217,11 @@ cambia nada.
 
 Un asistente sin IA para calcular una ruta respondiendo preguntas de una en una, pensado para
 personas mayores o con poca experiencia digital (ADR-039: ver DECISIONS.md en la carpeta docs del
-Drive del equipo). Código: `src/features/guided-assistant/`. Se diferencia de Cierzo (PBI-9.2), que
-ajusta con IA una ruta ya calculada a partir de lo que el usuario escribe.
+Drive del equipo). Código: `src/features/guided-assistant/`.
 
 - Botón «Te ayudo paso a paso» arriba del panel de ruta (en el móvil, en su propia fila debajo de
   «WeatherMapZ»). Abre el asistente a pantalla completa con la bienvenida y «Pregunta 1 de 6»;
-  mientras está abierto se ocultan el panel de ruta y Cierzo.
+  mientras está abierto se oculta el panel de ruta.
 - Seis preguntas con botones grandes y las respuestas anteriores como conversación: origen y destino
   («Desde donde estoy ahora», «Escribir el nombre del sitio» con los lugares recientes, o «Señalarlo
   en el mapa», que deja un aviso arriba y nombra el punto), sombra o sol, viento, parques y minutos.
@@ -255,7 +253,7 @@ y escritorio, con el `explanation` del backend (ADR-038). Código: `RouteResult.
 - Cabecera «Tu ruta · 16 min» y «1 min más que la más rápida · 1,3 km».
 - Por qué, con un icono por motivo y el principio en negrita: «**Vas a la sombra** por Calle Alfonso
   I…», «**Evitas el viento de cara** de…», «**Pasas junto a estas zonas verdes**: …». Sin calles
-  verificables (o con una ruta del asistente) compara en palabras.
+  verificables compara en palabras.
 - Dos tarjetas («Más rápida · 15 min» y «Tu ruta · 16 min») con lo pedido: «Sombra ●●● Mucha»,
   «Viento ●○○ Poco»… sin números (tercios de 0-100, provisionales). Tocar una la enseña en el mapa.
 - En el móvil, «Línea verde: tu ruta · Línea gris discontinua: la más rápida».
@@ -315,7 +313,6 @@ carpeta docs del Drive del equipo); en la interfaz no se ven pesos ni porcentaje
 - La ruta elegida se llama «Tu ruta» y la otra «La más rápida» (comparación, resumen y leyenda). Sin
   ruta mejor dentro del tiempo: «Hay caminos que encajan mejor con tus preferencias, pero ninguno
   sin andar más de 5 min extra: te enseño la más rápida.».
-- Cierzo trabaja con las mismas respuestas y «Usar como mis preferencias» las guarda en la cuenta.
 - Teclado: Tab entra en cada grupo, las flechas mueven entre Sombra / Sol / Me da igual y entre los
   minutos, espacio marca las casillas; el foco se ve. Todas las opciones miden al menos 44 px.
 - Comprobado con Playwright a 320, 390 y 1366 px (2026-11-23, entorno del e2e): ninguna opción se
@@ -355,106 +352,6 @@ carpeta docs del Drive del equipo); en la interfaz no se ven pesos ni porcentaje
   solo con viento no aparece la sombra (no se calcula) y funciona también de noche.
 - Con una ruta elegida, el resumen dice cuánto cambian la sombra y la exposición al viento.
 - Con viento flojo (menos de 10 km/h) la exposición es 0 y la ruta elegida es la rápida.
-
-## Comprobaciones de la PBI-9.2 (asistente de rutas)
-
-> **Desde la PBI-18** Cierzo trabaja con las respuestas del panel en lugar de pesos, enseña los
-> cambios en palabras («Sol → Sombra», «+5 min → +10 min») y «Guardar como ruta» pasa a ser «Usar
-> como mis preferencias». Lo que sigue sobre pesos y «Guardar como ruta» es histórico.
-
-El asistente traduce lo que escribe el usuario a los pesos de la ruta y el backend la recalcula
-(`POST /api/routes/assistant`, ADR-033). El frontend no habla con el modelo ni conoce su clave: solo
-envía los puntos, el texto, los pesos actuales y, si la ruta pide fecha y hora, las elegidas. No hay
-variables de entorno nuevas en el frontend. Código: `src/features/route-assistant/` y
-`src/services/api/routeAssistantApi.js`.
-
-- Tras calcular una ruta aparece "Asistente" bajo el resumen, con el campo "Pide un ajuste de la
-  ruta", el aviso "no escribas datos personales" y el contador de caracteres (máximo 300). Antes de
-  calcular no aparece.
-  - Desde weathermapz-gestion #179 el asistente ya no está en el panel: se abre con el botón
-    flotante "Asistente" sobre el mapa (ver "Comprobaciones del asistente flotante").
-- "prefiero la sombra aunque tarde más" con "Rápida" → "Ajustando..." mientras tanto; después, la
-  explicación y solo los pesos que han cambiado, antes → después, con los iconos y escalas del editor
-  (la barra única sombra-sol, "Neutro → Sombra 50 %"). En el mapa y en la leyenda la ruta pasa a
-  llamarse "Ajustada".
-- Una segunda petición ("y evita el viento") parte de los pesos que aplicó el asistente y solo
-  cambia lo que menciona: la sombra de antes se queda.
-- Una petición que no entiende ("cuéntame un chiste"), un error, un tiempo agotado o el límite
-  ("Has hecho muchas peticiones seguidas al asistente. Espera un minuto.") muestran el aviso y la
-  ruta y los pesos que había siguen en el mapa y en el panel, también tras un ajuste anterior.
-- Sin clave en el backend: "El asistente no está disponible en este servidor. Puedes ajustar la
-  ruta a mano."
-- "Guardar como ruta" abre el editor con los pesos del asistente y el nombre "Asistente" (o
-  "Asistente (2)" si ya existe). Con un nombre repetido sale el aviso de siempre; "Reemplazar" solo
-  cambia los pesos de esa ruta y no borra ninguna. Tras guardar: "Guardada en tus rutas como «…»".
-- Elegir otro tipo de ruta, otros puntos u otra hora deja atrás la respuesta del asistente.
-- Comprobado con Playwright a 390, 320 y 1366 px (2026-11-15): sin scroll horizontal, campo y botones
-  de 44 px de alto, todo con el teclado (Enter envía) y los avisos anunciados (`aria-live`).
-- Con todo real (geocodificación, ruta y Groq, 390 px, 2026-11-15): Plaza del Pilar → Plaza San
-  Francisco, "quiero ir por parques" → ruta "Ajustada" de 31 min con 50 % verde y "Verde 0 % → 50 %";
-  "Guardar como ruta" la guarda como «Asistente»; "cuéntame un chiste" avisa y la ruta sigue.
-
-## Comprobaciones del asistente flotante (weathermapz-gestion #179)
-
-> **Desde weathermapz-gestion #181** el asistente se llama **Cierzo**: el botón es redondo, solo con
-> su logo, y va encima de la leyenda (no bajo el zoom). Ver "Comprobaciones de Cierzo (#181)".
-
-El asistente de la PBI-9.2 se abre desde un botón flotante sobre el mapa en lugar de una sección del
-panel. Hace lo mismo que antes. Código: `src/features/route-assistant/AssistantFab.jsx`.
-
-- El botón (morado, con el icono del asistente) solo aparece con una ruta calculada: no antes, no
-  mientras se calcula y no durante "Iniciar ruta". Su nombre accesible es "Abrir el asistente de
-  rutas" y, si la ruta en pantalla es la que ajustó el asistente, "(ruta ajustada)", con un punto
-  verde.
-- Móvil (320 y 390 px): botón redondo de 48 px a la derecha, justo encima de la hoja inferior y de
-  la atribución; sube con la hoja al abrir "Ver recorrido". Queda por debajo del panel "Ruta"
-  desplegado, del tiempo y del menú de usuario.
-- Escritorio (1366 px): botón "Asistente" bajo el zoom, en la columna de los controles del mapa; no
-  tapa la leyenda, el tiempo ni el menú de usuario.
-- Se abre como hoja inferior en el móvil y como ventana centrada en el escritorio. El foco va al
-  campo "Pide un ajuste de la ruta"; Escape, "Cerrar" o tocar fuera lo cierran y el foco vuelve al
-  botón.
-- Cerrar y volver a abrir conserva el texto que se estaba escribiendo, la explicación, los pesos
-  antes → después y "Guardar como ruta"; la ruta ajustada sigue en el mapa.
-- "Guardar como ruta" muestra el editor en el mismo pop-up (no abre otro encima) con el foco en el
-  nombre; "Cancelar" o guardar vuelven al asistente con el foco en "Guardar como ruta".
-- Comprobado con Playwright a 320, 390 y 1366 px (2026-11-16): botón de al menos 44 px sin tapar el
-  zoom, la leyenda, la atribución, el tiempo, el menú, el panel ni la hoja inferior; sin scroll
-  horizontal; aviso de "no disponible" con el backend sin clave y la ruta sigue.
-
-## Comprobaciones de Cierzo (weathermapz-gestion #181)
-
-El asistente de rutas se llama **Cierzo**, con un logo propio: las ráfagas del icono del viento
-llevando una hoja. Código: `src/features/route-assistant/CierzoLogo.jsx` (nombre y logo),
-`AssistantFab.jsx` y la esquina del mapa en `src/features/map/MapView.jsx`. El backend le dice su
-nombre al modelo (ver README del backend).
-
-- **El botón** es redondo de verdad, de 48 × 48 px y con `border-radius: 50%`, morado, con solo el
-  logo. Su nombre accesible es "Abrir Cierzo, el asistente de rutas" y, con la ruta ajustada,
-  "(ruta ajustada)" con un punto verde. En el escritorio, al pasar el ratón o con el foco del
-  teclado, sale el tooltip "Cierzo".
-- **Posición:** va en la misma esquina que la leyenda (`.map-corner`), justo encima y alineado a la
-  derecha con ella. Cuando la leyenda crece (con la ruta rápida y la alternativa) el botón sube solo
-  y nunca la tapa. En el móvil, donde la leyenda no se ve, queda a la derecha justo encima de la hoja
-  inferior y de la atribución. No tapa el zoom, el menú de usuario, el tiempo, el panel ni la hoja.
-- **El pop-up** se titula "Cierzo · Asistente de rutas", con el logo. El campo es "Pide a Cierzo un
-  ajuste de la ruta", mientras trabaja sale "Cierzo está ajustando tu ruta..." y la lista es "Pesos
-  cambiados por Cierzo". Los avisos que vienen del backend ("El asistente no está disponible…") no
-  cambian.
-- **Actualización:** los avisos del backend y los mensajes de error del frontend también dicen
-  "Cierzo" ("Cierzo no está disponible ahora mismo. Tu ruta no ha cambiado.", "Has hecho muchas
-  peticiones seguidas a Cierzo…"), y la ruta guardada desde el asistente se llama por defecto "Ruta
-  de Cierzo" (o "Ruta de Cierzo (2)" si ya existe).
-- **"Cierzo, busca sombra"** solo sube la sombra: llamarle por su nombre no cuenta como pedir evitar
-  el viento.
-- **Comprobado con Playwright a 320, 390 y 1366 px** (2026-11-16, entorno del e2e):
-  - con la leyenda corta (ruta rápida) y la larga (rápida y "Sombreada");
-  - botón de 48 × 48 px redondo, sin solaparse con la leyenda, el zoom, el menú, el tiempo, la
-    atribución, el panel ni la hoja;
-  - en el escritorio, de 4 a 16 px encima de la leyenda y alineado con ella; sube 23 px al crecer la
-    leyenda;
-  - en el móvil, justo encima de la hoja;
-  - tooltip solo en el escritorio; foco al abrir y al cerrar.
 
 ## Comprobaciones de la PBI-9.1 (ruta recomendada)
 
