@@ -184,13 +184,20 @@ export function noBetterText(comparison) {
   }
   const minutes = comparison.strategy?.maximumExtraMinutes;
   const asked = askedImprovement(comparison);
+  const search = comparison.candidateSearch;
+  if (search?.stopReason === 'deadline') {
+    return 'Se agotó el tiempo de búsqueda. Mostramos la ruta más rápida con la información disponible.';
+  }
+  if (search?.stopReason === 'quota' || search?.stopReason === 'provider_busy') {
+    return 'El servicio de rutas limitó la búsqueda. Mostramos la ruta más rápida.';
+  }
   if (comparison.status === 'over_extra_time' && Number.isFinite(minutes)) {
     return `Hay caminos ${asked}, pero todos tardan más de ${minutes} min extra.`;
   }
   if (comparison.status === 'no_better_alternative' && Number.isFinite(minutes)) {
     return minutes === 0
-      ? `No hay ningún camino ${asked} que tarde lo mismo que la más rápida.`
-      : `No hay ningún camino ${asked} sin andar más de ${minutes} min.`;
+      ? `Entre las rutas comparadas, ninguna ofrece un camino ${asked} en el mismo tiempo.`
+      : `Entre las rutas comparadas, ninguna ofrece un camino ${asked} con hasta ${minutes} min extra.`;
   }
   const reasons = {
     sun_below_horizon: 'El Sol está bajo el horizonte en el momento elegido: no hay sombras.',

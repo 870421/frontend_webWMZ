@@ -86,7 +86,7 @@ describe('GuidedResult (PBI-22)', () => {
     expect(screen.getByText('Es el camino más rápido.')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'No hay ningún camino con más sol y más zonas verdes sin andar más de 5 min.'
+        'Entre las rutas comparadas, ninguna ofrece un camino con más sol y más zonas verdes con hasta 5 min extra.'
       )
     ).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Por qué es tu ruta' })).not.toBeInTheDocument();

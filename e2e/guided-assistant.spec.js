@@ -114,7 +114,7 @@ test('asks one question at a time, calculates the route and keeps the answers', 
     `${FASTEST_ROUTE_TEXT.duration.replace(' min', '')} minutos andando`
   );
   await expect(result).toContainText('Es el camino más rápido.');
-  await expect(result).toContainText('No hay ningún camino con menos viento de cara');
+  await expect(result).toContainText('ninguna ofrece un camino con menos viento de cara');
 
   // «Cambiar alguna respuesta» goes back to the summary with every answer.
   await result.getByRole('button', { name: 'Cambiar alguna respuesta' }).click();

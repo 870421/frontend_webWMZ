@@ -8,6 +8,8 @@ const MIDDLE = [-0.88, 41.654];
 const SOUTH = [-0.88, 41.652];
 const WEST_NORTH = [-0.8806, 41.655];
 const WEST_SOUTH = [-0.8806, 41.653];
+const EAST_MIDDLE = [-0.87965, 41.654];
+const FAR_EAST_MIDDLE = [-0.87925, 41.654];
 
 export const PLACES = {
   origin: { id: 'e2e:origin', label: 'Plaza de Prueba Norte, Zaragoza', coordinates: NORTH },
@@ -22,6 +24,8 @@ export const PLACES = {
 // extra time that the recommended route accepts.
 export const ROUTES = {
   fastest: { coordinates: [NORTH, MIDDLE, SOUTH], distance: 444.8, duration: 318 },
+  east: { coordinates: [NORTH, EAST_MIDDLE, SOUTH], distance: 448.5, duration: 322 },
+  farEast: { coordinates: [NORTH, FAR_EAST_MIDDLE, SOUTH], distance: 462, duration: 330 },
   alternative: {
     coordinates: [NORTH, WEST_NORTH, WEST_SOUTH, SOUTH],
     distance: 466.2,
@@ -47,6 +51,10 @@ export const WEATHER = {
 export const SEGMENTS = [
   ['E2E_FASTEST_1', NORTH, MIDDLE],
   ['E2E_FASTEST_2', MIDDLE, SOUTH],
+  ['E2E_EAST_1', NORTH, EAST_MIDDLE],
+  ['E2E_EAST_2', EAST_MIDDLE, SOUTH],
+  ['E2E_FAR_EAST_1', NORTH, FAR_EAST_MIDDLE],
+  ['E2E_FAR_EAST_2', FAR_EAST_MIDDLE, SOUTH],
   ['E2E_ALTERNATIVE_1', NORTH, WEST_NORTH],
   ['E2E_ALTERNATIVE_2', WEST_NORTH, WEST_SOUTH],
   ['E2E_ALTERNATIVE_3', WEST_SOUTH, SOUTH],

@@ -143,7 +143,7 @@ test('sign up, keep the preferences, choose the points and compare the routes', 
   await expect(comparison).toBeVisible();
   await expect(comparison.getByRole('heading')).toContainText(FASTEST_ROUTE_TEXT.duration);
   await expect(comparison.getByRole('status')).toContainText(
-    'No hay ningún camino con menos viento de cara'
+    'ninguna ofrece un camino con menos viento de cara'
   );
   // Both cards, in words: the second one has no alternative.
   await expect(comparison.getByRole('button', { name: /^Más rápida/ })).toContainText(
@@ -161,7 +161,7 @@ test('sign up, keep the preferences, choose the points and compare the routes', 
     detail.getByRole('row', { name: /^Exposición al viento/ }).getByRole('cell')
   ).toHaveText(/^\d+$/);
 
-  // With the greener route preferred, the result must be the full third feature from Directions.
+  // The park route appears only in the second Directions response, as the fourth unique route.
   await page.getByRole('button', { name: 'Cambiar preferencias', exact: true }).click();
   await avoidWind.uncheck();
   await page.getByRole('checkbox', { name: 'Por parques' }).check();
@@ -181,6 +181,7 @@ test('sign up, keep the preferences, choose the points and compare the routes', 
   const calls = await (await request.get(`${FAKE_SERVICES_URL}/__requests`)).json();
   expect(calls.autocomplete).toBeGreaterThan(0);
   expect(calls.directions).toBeGreaterThanOrEqual(2);
+  expect(calls.expandedDirections).toBeGreaterThan(0);
   expect(calls.weather).toBeGreaterThan(0);
   expect(calls.unexpected).toEqual([]);
 });

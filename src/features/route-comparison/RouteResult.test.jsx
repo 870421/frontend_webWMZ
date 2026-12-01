@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { RouteResult } from './RouteResult.jsx';
+import { noBetterText, RouteResult } from './RouteResult.jsx';
 
 const route = (duration, distance, shade, wind, green) => ({
   duration,
@@ -9,6 +9,20 @@ const route = (duration, distance, shade, wind, green) => ({
   exposure: { status: 'available', shadePercentage: shade, sunPercentage: 100 - shade },
   windExposure: { status: 'available', exposure: wind },
   vegetation: { status: 'available', greenPercentage: green },
+});
+
+it.each([
+  ['deadline', 'Se agotó el tiempo de búsqueda.'],
+  ['quota', 'El servicio de rutas limitó la búsqueda.'],
+  ['provider_busy', 'El servicio de rutas limitó la búsqueda.'],
+])('describes a search stopped by %s', (stopReason, message) => {
+  expect(
+    noBetterText({
+      status: 'no_better_alternative',
+      strategy: { maximumExtraMinutes: 5 },
+      candidateSearch: { stopReason },
+    })
+  ).toContain(message);
 });
 
 const comparison = {
@@ -153,7 +167,7 @@ describe('RouteResult (PBI-19, sketches «Resultado explicado» and «Ver detall
     });
     expect(screen.getByRole('heading', { name: 'La más rápida · 15 min' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(
-      'No hay ningún camino con más sombra y menos viento de cara sin andar más de 5 min.'
+      'Entre las rutas comparadas, ninguna ofrece un camino con más sombra y menos viento de cara con hasta 5 min extra.'
     );
     expect(screen.queryByRole('list', { name: 'Por qué esta ruta' })).not.toBeInTheDocument();
     // The answers are summed up under the title, so the dropdown need not be opened.
