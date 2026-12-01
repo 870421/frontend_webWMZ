@@ -72,8 +72,6 @@ export function backendEnvironment(extra = {}) {
     OPENROUTESERVICE_GEOCODING_BASE_URL: `${FAKE_SERVICES_URL}/pelias/v1`,
     OPENROUTESERVICE_DIRECTIONS_BASE_URL: `${FAKE_SERVICES_URL}/ors/v2/directions`,
     OPEN_METEO_BASE_URL: `${FAKE_SERVICES_URL}/open-meteo/v1`,
-    LLM_API_KEY: '',
-    LLM_BASE_URL: `${FAKE_SERVICES_URL}/llm/v1`,
     GOOGLE_CLIENT_ID: '',
     GOOGLE_CLIENT_SECRET: '',
     IDEZAR_WFS_URL: `${FAKE_SERVICES_URL}/idezar`,
