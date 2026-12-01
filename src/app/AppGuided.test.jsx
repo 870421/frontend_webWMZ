@@ -25,7 +25,6 @@ jest.mock('../services/api/routesApi.js', () => ({
   getFastestRoute: jest.fn(),
   getPreferredRouteComparison: jest.fn(),
 }));
-jest.mock('../services/api/routeAssistantApi.js', () => ({ askRouteAssistant: jest.fn() }));
 jest.mock('../services/api/routeHistoryApi.js', () => ({
   listRecentPlaces: jest.fn(),
   listRouteFavorites: jest.fn(),
@@ -45,7 +44,7 @@ jest.mock('../features/weather/WeatherPanel.jsx', () => ({
   WeatherPanel: () => <section data-testid="weather-panel" />,
 }));
 jest.mock('../features/map/MapView.jsx', () => ({
-  MapView: ({ onSelectPoint, fastestRoute, shadedRoute, selectedRouteType, assistantButton }) => {
+  MapView: ({ onSelectPoint, fastestRoute, shadedRoute, selectedRouteType }) => {
     let geometry = 'none';
     if (fastestRoute) geometry = JSON.stringify(fastestRoute.geometry.coordinates);
     if (selectedRouteType === 'shaded' && shadedRoute) {
@@ -60,7 +59,6 @@ jest.mock('../features/map/MapView.jsx', () => ({
           Tap Parque
         </button>
         <span data-testid="route-geometry">{geometry}</span>
-        {assistantButton}
       </div>
     );
   },
@@ -264,19 +262,18 @@ describe('App with the guided assistant (PBI-22)', () => {
     expect(within(dialog()).getByRole('button', { name: 'Buscar mi ruta' })).toBeEnabled();
   });
 
-  it('hides the route assistant Cierzo while it is open', async () => {
+  it('hides the route panel while it is open', async () => {
     const user = userEvent.setup();
     render(<App />);
     await screen.findByRole('radio', { name: 'Me da igual', checked: true });
     await user.click(screen.getByText('Tap Plaza'));
     await user.click(screen.getByText('Tap Parque'));
     await user.click(screen.getByRole('button', { name: 'Calcular ruta' }));
-    await screen.findByRole('button', { name: /^Abrir Cierzo/ });
+    await screen.findByRole('button', { name: 'Iniciar ruta' });
 
     await user.click(screen.getByRole('button', { name: 'Te ayudo paso a paso' }));
 
-    expect(screen.queryByRole('button', { name: /^Abrir Cierzo/ })).not.toBeInTheDocument();
-    // Neither the route panel: the assistant is the only one.
+    // The route panel would repeat its questions: the assistant is the only one.
     expect(screen.queryByRole('button', { name: 'Calcular ruta' })).not.toBeInTheDocument();
   });
 });

@@ -4,8 +4,7 @@ import { factorPercentage } from './comfortLevels.js';
 /*
  * Why the chosen route suits the answers, in streets, parks and minutes (PBI-19, ADR-038), from the
  * `explanation` of the backend. No percentages: they stay under «Ver detalle». When the backend could
- * not name a street (no verifiable data, or a route of the assistant, which has no explanation), the
- * sentence only compares the two routes in words.
+ * not name a street (no verifiable data), the sentence only compares the two routes in words.
  */
 
 const joined = (items) =>

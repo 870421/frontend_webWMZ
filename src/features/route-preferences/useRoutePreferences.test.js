@@ -118,26 +118,6 @@ describe('useRoutePreferences (PBI-18)', () => {
 
     expect(result.current.preferences.sunShade).toBe('shade');
     expect(saveRoutePreferences).not.toHaveBeenCalled();
-    await expect(result.current.replace(SAVED)).rejects.toThrow('no se pueden guardar');
-  });
-
-  it('replaces every answer and waits for the save (the assistant)', async () => {
-    const { result } = renderHook(() => useRoutePreferences());
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-    await act(async () => {
-      await result.current.replace({ ...DEFAULTS, byWeather: true });
-    });
-
-    // The assistant's answers are the user's: «Según el tiempo de hoy» goes off.
-    const replaced = { ...DEFAULTS, byWeather: false };
-    expect(result.current.preferences).toEqual(replaced);
-    expect(saveRoutePreferences).toHaveBeenCalledWith(replaced, expect.anything());
-
-    saveRoutePreferences.mockRejectedValue(new Error('No se han podido guardar tus preferencias.'));
-    await act(async () => {
-      await expect(result.current.replace(SAVED)).rejects.toThrow('No se han podido guardar');
-    });
   });
 });
 
