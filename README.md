@@ -24,6 +24,9 @@ El servidor de desarrollo se sirve en <http://localhost:5173>. Desde la PBI-4 la
 iniciar sesión, así que el backend tiene que estar arrancado (con `JWT_SECRET` y las migraciones
 aplicadas) para poder entrar.
 
+Al calcular con preferencias, «Ver detalle» indica cuántos recorridos distintos encontró la
+búsqueda y cuántos cumplían el margen y tenían datos de confort comparables.
+
 ## Tests
 
 ```bash

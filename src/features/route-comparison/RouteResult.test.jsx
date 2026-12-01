@@ -129,6 +129,20 @@ describe('RouteResult (PBI-19, sketches «Resultado explicado» and «Ver detall
     expect(row('Distancia')).toHaveTextContent('1,2 km1,3 km');
   });
 
+  it('shows distinct and comparable candidate counts under the route details', () => {
+    render(
+      <RouteResult
+        comparison={{ ...comparison, candidateSearch: { unique: 16, eligible: 12 } }}
+        selectedRouteType="shaded"
+        onSelectRoute={jest.fn()}
+        openSection="detail"
+      />
+    );
+    expect(
+      screen.getByText('16 recorridos distintos. 12 dentro del margen y con datos para comparar.')
+    ).toBeInTheDocument();
+  });
+
   it('shows the questions in «Cambiar preferencias», one dropdown open at a time', () => {
     render(
       <RouteResult

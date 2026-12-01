@@ -113,6 +113,7 @@ function Dropdown({ id, title, isOpen, onToggle, children }) {
 
 function DetailTable({ comparison, alternativeLabel }) {
   const routes = [comparison.fastest, comparison.shaded].filter(Boolean);
+  const search = comparison.candidateSearch;
   const rows = [
     ['Recorrido a la sombra', (r) => percent(factorPercentage(r, 'shade'))],
     ['Exposición al viento (0-100)', (r) => points(factorPercentage(r, 'wind'))],
@@ -146,6 +147,12 @@ function DetailTable({ comparison, alternativeLabel }) {
         La sombra se calcula con la posición del Sol en la fecha y hora elegidas, y el viento con
         los datos de Open-Meteo.
       </p>
+      {Number.isInteger(search?.unique) && Number.isInteger(search?.eligible) && (
+        <p className="result-detail-note">
+          {search.unique} {search.unique === 1 ? 'recorrido distinto' : 'recorridos distintos'}.{' '}
+          {search.eligible} dentro del margen y con datos para comparar.
+        </p>
+      )}
     </div>
   );
 }
