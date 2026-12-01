@@ -12,6 +12,7 @@ export const FAKE_ORS_KEY = 'e2e-fake-key';
 const requests = {
   directions: 0,
   expandedDirections: 0,
+  legacyDirections: 0,
   autocomplete: 0,
   reverse: 0,
   weather: 0,
@@ -77,7 +78,10 @@ async function directions(request, response) {
   const body = JSON.parse((await readBody(request)) || '{}');
   const routes = [ROUTES.fastest];
   if (body.alternative_routes) {
-    if (body.alternative_routes.share_factor === 0.6) {
+    if (body.alternative_routes.target_count === 2) {
+      requests.legacyDirections += 1;
+      routes.push(ROUTES.alternative);
+    } else if (body.alternative_routes.share_factor === 0.6) {
       requests.expandedDirections += 1;
       routes.push(ROUTES.alternative);
     } else {

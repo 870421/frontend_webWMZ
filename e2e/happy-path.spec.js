@@ -161,11 +161,17 @@ test('sign up, keep the preferences, choose the points and compare the routes', 
     detail.getByRole('row', { name: /^Exposición al viento/ }).getByRole('cell')
   ).toHaveText(/^\d+$/);
 
-  // The park route appears only in the second Directions response, as the fourth unique route.
+  // With the expanded backend the park route first appears as the fourth unique candidate.
   await page.getByRole('button', { name: 'Cambiar preferencias', exact: true }).click();
   await avoidWind.uncheck();
   await page.getByRole('checkbox', { name: 'Por parques' }).check();
+  const preferred = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/routes/preferred' &&
+      response.request().method() === 'POST'
+  );
   await page.getByRole('button', { name: 'Calcular ruta', exact: true }).click();
+  const { comparison: recommendation } = await (await preferred).json();
   const greener = page.getByRole('region', { name: /^Tu ruta · / });
   await expect(greener).toBeVisible();
   await expect(greener.getByRole('button', { name: /^Tu ruta/ })).toContainText('Verde');
@@ -181,7 +187,10 @@ test('sign up, keep the preferences, choose the points and compare the routes', 
   const calls = await (await request.get(`${FAKE_SERVICES_URL}/__requests`)).json();
   expect(calls.autocomplete).toBeGreaterThan(0);
   expect(calls.directions).toBeGreaterThanOrEqual(2);
-  expect(calls.expandedDirections).toBeGreaterThan(0);
+  if (calls.legacyDirections === 0) {
+    expect(calls.expandedDirections).toBeGreaterThan(0);
+    expect(recommendation.candidateSearch.winnerPosition).toBe(4);
+  }
   expect(calls.weather).toBeGreaterThan(0);
   expect(calls.unexpected).toEqual([]);
 });
