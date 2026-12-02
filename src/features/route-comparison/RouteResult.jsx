@@ -113,6 +113,7 @@ function Dropdown({ id, title, isOpen, onToggle, children }) {
 
 function DetailTable({ comparison, alternativeLabel }) {
   const routes = [comparison.fastest, comparison.shaded].filter(Boolean);
+  const search = comparison.candidateSearch;
   const rows = [
     ['Recorrido a la sombra', (r) => percent(factorPercentage(r, 'shade'))],
     ['Exposición al viento (0-100)', (r) => points(factorPercentage(r, 'wind'))],
@@ -146,6 +147,12 @@ function DetailTable({ comparison, alternativeLabel }) {
         La sombra se calcula con la posición del Sol en la fecha y hora elegidas, y el viento con
         los datos de Open-Meteo.
       </p>
+      {Number.isInteger(search?.unique) && Number.isInteger(search?.eligible) && (
+        <p className="result-detail-note">
+          {search.unique} {search.unique === 1 ? 'recorrido distinto' : 'recorridos distintos'}.{' '}
+          {search.eligible} dentro del margen y con datos para comparar.
+        </p>
+      )}
     </div>
   );
 }
@@ -184,13 +191,20 @@ export function noBetterText(comparison) {
   }
   const minutes = comparison.strategy?.maximumExtraMinutes;
   const asked = askedImprovement(comparison);
+  const search = comparison.candidateSearch;
+  if (search?.stopReason === 'deadline') {
+    return 'Se agotó el tiempo de búsqueda. Mostramos la ruta más rápida con la información disponible.';
+  }
+  if (search?.stopReason === 'quota' || search?.stopReason === 'provider_busy') {
+    return 'El servicio de rutas limitó la búsqueda. Mostramos la ruta más rápida.';
+  }
   if (comparison.status === 'over_extra_time' && Number.isFinite(minutes)) {
     return `Hay caminos ${asked}, pero todos tardan más de ${minutes} min extra.`;
   }
   if (comparison.status === 'no_better_alternative' && Number.isFinite(minutes)) {
     return minutes === 0
-      ? `No hay ningún camino ${asked} que tarde lo mismo que la más rápida.`
-      : `No hay ningún camino ${asked} sin andar más de ${minutes} min.`;
+      ? `Entre las rutas comparadas, ninguna ofrece un camino ${asked} en el mismo tiempo.`
+      : `Entre las rutas comparadas, ninguna ofrece un camino ${asked} con hasta ${minutes} min extra.`;
   }
   const reasons = {
     sun_below_horizon: 'El Sol está bajo el horizonte en el momento elegido: no hay sombras.',

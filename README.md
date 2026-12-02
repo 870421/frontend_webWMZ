@@ -24,6 +24,9 @@ El servidor de desarrollo se sirve en <http://localhost:5173>. Desde la PBI-4 la
 iniciar sesión, así que el backend tiene que estar arrancado (con `JWT_SECRET` y las migraciones
 aplicadas) para poder entrar.
 
+Al calcular con preferencias, «Ver detalle» indica cuántos recorridos distintos encontró la
+búsqueda y cuántos cumplían el margen y tenían datos de confort comparables.
+
 ## Tests
 
 ```bash
@@ -289,6 +292,12 @@ con `POST /api/routes/preferred`, las respuestas marcadas y los minutos de la ba
   que te propongo la ruta más rápida.»; al elegir «Sombra» se apaga.
 
 ## Comprobaciones de la PBI-18 (preferencias sencillas)
+
+Al activar alguna preferencia, durante el cálculo se anuncia «Buscando y comparando rutas según
+tus preferencias». En el mapa aparecen la rápida y la recomendada, si hay una que cumple el
+margen, con la explicación de la elección. La prueba E2E usa un proveedor simulado que, al
+pedir tres recorridos, devuelve una copia de la rápida y una tercera ruta que gana al pedir
+«Por parques». Las puntuaciones las calcula el backend sobre el dataset de PostGIS de prueba.
 
 Las rutas guardadas se sustituyen por preguntas sencillas con los textos y los iconos de los bocetos
 del equipo (Mejoras_S4). El backend traduce las respuestas a pesos (ADR-036: ver DECISIONS.md en la

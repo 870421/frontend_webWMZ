@@ -9,7 +9,15 @@ import { PLACES, ROUTES, WEATHER } from './scenario.js';
 export const FAKE_SERVICES_PORT = Number(process.env.E2E_FAKE_SERVICES_PORT || 4010);
 export const FAKE_ORS_KEY = 'e2e-fake-key';
 
-const requests = { directions: 0, autocomplete: 0, reverse: 0, weather: 0, unexpected: [] };
+const requests = {
+  directions: 0,
+  expandedDirections: 0,
+  legacyDirections: 0,
+  autocomplete: 0,
+  reverse: 0,
+  weather: 0,
+  unexpected: [],
+};
 
 function send(response, status, body) {
   response.writeHead(status, { 'Content-Type': 'application/json' });
@@ -68,7 +76,18 @@ async function directions(request, response) {
   }
   requests.directions += 1;
   const body = JSON.parse((await readBody(request)) || '{}');
-  const routes = body.alternative_routes ? [ROUTES.fastest, ROUTES.alternative] : [ROUTES.fastest];
+  const routes = [ROUTES.fastest];
+  if (body.alternative_routes) {
+    if (body.alternative_routes.target_count === 2) {
+      requests.legacyDirections += 1;
+      routes.push(ROUTES.alternative);
+    } else if (body.alternative_routes.share_factor === 0.6) {
+      requests.expandedDirections += 1;
+      routes.push(ROUTES.alternative);
+    } else {
+      routes.push(ROUTES.east, ROUTES.farEast);
+    }
+  }
   send(response, 200, { type: 'FeatureCollection', features: routes.map(routeFeature) });
 }
 

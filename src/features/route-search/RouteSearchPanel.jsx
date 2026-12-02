@@ -630,8 +630,9 @@ export function RouteSearchPanel({
           )}
           {isCalculating && (
             <p className="form-message" role="status">
-              Calculando{' '}
-              {routeType === 'shaded' ? `la ruta «${alternativeLabel}»` : 'la ruta más rápida'}...
+              {routeType === 'shaded'
+                ? 'Buscando y comparando rutas según tus preferencias…'
+                : 'Calculando la ruta más rápida...'}
             </p>
           )}
           {displayedRoute && (

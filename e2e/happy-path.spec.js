@@ -143,7 +143,7 @@ test('sign up, keep the preferences, choose the points and compare the routes', 
   await expect(comparison).toBeVisible();
   await expect(comparison.getByRole('heading')).toContainText(FASTEST_ROUTE_TEXT.duration);
   await expect(comparison.getByRole('status')).toContainText(
-    'No hay ningún camino con menos viento de cara'
+    'ninguna ofrece un camino con menos viento de cara'
   );
   // Both cards, in words: the second one has no alternative.
   await expect(comparison.getByRole('button', { name: /^Más rápida/ })).toContainText(
@@ -161,12 +161,36 @@ test('sign up, keep the preferences, choose the points and compare the routes', 
     detail.getByRole('row', { name: /^Exposición al viento/ }).getByRole('cell')
   ).toHaveText(/^\d+$/);
 
+  // With the expanded backend the park route first appears as the fourth unique candidate.
+  await page.getByRole('button', { name: 'Cambiar preferencias', exact: true }).click();
+  await avoidWind.uncheck();
+  await page.getByRole('checkbox', { name: 'Por parques' }).check();
+  const preferred = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/routes/preferred' &&
+      response.request().method() === 'POST'
+  );
+  await page.getByRole('button', { name: 'Calcular ruta', exact: true }).click();
+  const { comparison: recommendation } = await (await preferred).json();
+  const greener = page.getByRole('region', { name: /^Tu ruta · / });
+  await expect(greener).toBeVisible();
+  await expect(greener.getByRole('button', { name: /^Tu ruta/ })).toContainText('Verde');
+  await expect(greener.getByRole('list', { name: 'Por qué esta ruta' })).toContainText(
+    'Parque de Prueba'
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('button', { name: 'Iniciar ruta', exact: true })).toBeVisible();
+
   // Nothing left the machine: the browser only reached the frontend and the backend only reached
   // the fake services, which saw the expected calls and nothing else.
   expect(blocked).toEqual([]);
   const calls = await (await request.get(`${FAKE_SERVICES_URL}/__requests`)).json();
   expect(calls.autocomplete).toBeGreaterThan(0);
   expect(calls.directions).toBeGreaterThanOrEqual(2);
+  if (calls.legacyDirections === 0) {
+    expect(calls.expandedDirections).toBeGreaterThan(0);
+    expect(recommendation.candidateSearch.winnerPosition).toBe(4);
+  }
   expect(calls.weather).toBeGreaterThan(0);
   expect(calls.unexpected).toEqual([]);
 });
