@@ -16,7 +16,7 @@ const renderStep = (id, handlers = {}) =>
   );
 
 describe('GuidedTour', () => {
-  it('shows nine accessible steps with navigation and skip actions', async () => {
+  it('shows the accessible steps with navigation and skip actions', async () => {
     const user = userEvent.setup();
     const next = jest.fn();
     const skip = jest.fn();
@@ -55,7 +55,7 @@ describe('GuidedTour', () => {
   it('presents the guided assistant (PBI-22) right after the points, pointing at its button', () => {
     renderStep('guided-assistant');
     expect(screen.getByRole('dialog', { name: '¿Prefieres que te guíe?' })).toHaveTextContent(
-      'Pulsa «Te ayudo paso a paso»'
+      'Toca este botón (el bocadillo)'
     );
     expect(screen.getByText('Paso 2 de 10')).toBeInTheDocument();
     expect(TOUR_STEPS[stepIndex('guided-assistant')].target).toBe('[data-tour="guided-assistant"]');

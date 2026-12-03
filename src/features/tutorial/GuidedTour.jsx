@@ -17,7 +17,7 @@ export const TOUR_STEPS = [
     id: 'guided-assistant',
     target: '[data-tour="guided-assistant"]',
     title: '¿Prefieres que te guíe?',
-    text: 'Pulsa «Te ayudo paso a paso» y te preguntaré de una en una de dónde sales, adónde vas y cómo prefieres ir, con botones grandes. Al final te enseño la ruta y por qué te conviene. Puedes volver atrás o salir cuando quieras sin perder nada.',
+    text: 'Toca este botón (el bocadillo) y te preguntaré de una en una de dónde sales, adónde vas y cómo prefieres ir, con botones grandes. Al final te enseño la ruta y por qué te conviene. Puedes volver atrás o salir cuando quieras sin perder nada.',
   },
   {
     id: 'preferences',
