@@ -1,14 +1,27 @@
+import { Suspense, lazy, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MapContainer, TileLayer, ZoomControl } from 'react-leaflet';
 
+import { Map3DBoundary } from '../map3d/Map3DBoundary.jsx';
 import { LocationMarker } from './LocationMarker.jsx';
 import { MapClickHandler } from './MapClickHandler.jsx';
 import { MapFocusHandler } from './MapFocusHandler.jsx';
 import { NavigationMarker } from './NavigationMarker.jsx';
 import { RouteLayer } from './RouteLayer.jsx';
+import { isCalmWind } from './routeWind.js';
 import { MAP_BOUNDS, MAP_MIN_ZOOM } from './zaragozaArea.js';
 
 const ZARAGOZA_CENTER = [41.6488, -0.8891];
 const noop = () => {};
+// MapLibre is only downloaded when the 3D view is opened.
+const Map3DView = lazy(() => import('../map3d/Map3DView.jsx'));
+
+function midpoint(geometry) {
+  const coordinates = geometry?.coordinates;
+  if (!coordinates?.length) return null;
+  const [lng, lat] = coordinates[Math.floor(coordinates.length / 2)];
+  return { lat, lng };
+}
 
 export function MapView({
   activePoint = 'origin',
@@ -18,16 +31,44 @@ export function MapView({
   origin,
   fastestRoute,
   shadedRoute,
+  showWind = false,
   alternativeLabel = 'Tu ruta',
   selectedRouteType = 'fastest',
   selectedStepGeometry = null,
   navigationPosition = null,
   followNavigation = false,
   onNavigationDrag = noop,
+  solarDate,
+  solarTime,
 }) {
+  const [map, setMap] = useState(null);
+  const [view3d, setView3d] = useState(null);
+  // «Evitar el viento»: the wind of each stretch of the route seen on the map, and of the main one
+  // in 3D. Only routes that the backend measured with wind carry it.
+  const windRoute = selectedRouteType === 'shaded' && shadedRoute ? shadedRoute : fastestRoute;
+  const hasWind = Boolean(showWind && windRoute?.windStretches);
+  // Off by default: the route keeps its usual colours until the user asks to see the wind.
+  const [isWindShown, setIsWindShown] = useState(false);
+  const windStretches = (hasWind && isWindShown && windRoute.windStretches) || null;
+  const windStretches3d =
+    (hasWind && isWindShown && (shadedRoute ?? fastestRoute)?.windStretches) || null;
+
+  // The 3D view opens on the route, or else on what the map shows.
+  function open3d() {
+    const routeCentre = midpoint((shadedRoute ?? fastestRoute)?.geometry);
+    const mapCentre = map?.getCenter();
+    const center =
+      routeCentre ??
+      (mapCentre
+        ? { lat: mapCentre.lat, lng: mapCentre.lng }
+        : { lat: ZARAGOZA_CENTER[0], lng: ZARAGOZA_CENTER[1] });
+    setView3d({ center });
+  }
+
   return (
     <div className="map-wrapper">
       <MapContainer
+        ref={setMap}
         center={ZARAGOZA_CENTER}
         zoom={13}
         minZoom={MAP_MIN_ZOOM}
@@ -49,6 +90,7 @@ export function MapView({
           fastestGeometry={fastestRoute?.geometry}
           shadedGeometry={shadedRoute?.geometry}
           selectedRouteType={selectedRouteType}
+          windStretches={windStretches}
           selectedStepGeometry={selectedStepGeometry}
         />
         <LocationMarker point={origin} title="Origen" type="origin" />
@@ -59,6 +101,50 @@ export function MapView({
           onUserDrag={onNavigationDrag}
         />
       </MapContainer>
+      {hasWind && (
+        <button
+          type="button"
+          className="map-wind-button"
+          aria-pressed={isWindShown}
+          onClick={() => setIsWindShown((shown) => !shown)}
+          aria-label="Pintar la ruta según el viento"
+          title="Pintar la ruta según el viento"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8" />
+          </svg>
+        </button>
+      )}
+      <button
+        type="button"
+        className="map-3d-button"
+        onClick={open3d}
+        aria-label="Ver en 3D el sol y las sombras"
+        title="Ver en 3D el sol y las sombras"
+      >
+        3D
+      </button>
+      {view3d &&
+        // Over the whole page: inside the map it stayed under the panels of the app.
+        createPortal(
+          <Map3DBoundary onClose={() => setView3d(null)}>
+            <Suspense fallback={<div className="map3d map3d-fallback">Cargando vista 3D…</div>}>
+              <Map3DView
+                center={view3d.center}
+                date={solarDate}
+                time={solarTime}
+                // Same lines as the 2D map: dashed fastest only next to the alternative.
+                fastestGeometry={shadedRoute ? fastestRoute?.geometry : null}
+                shadedGeometry={(shadedRoute ?? fastestRoute)?.geometry ?? null}
+                windStretches={windStretches3d}
+                origin={origin}
+                destination={destination}
+                onClose={() => setView3d(null)}
+              />
+            </Suspense>
+          </Map3DBoundary>,
+          document.body
+        )}
       <div className="map-selection-hint" aria-live="polite">
         Toca el mapa para fijar el {activePoint === 'origin' ? 'origen' : 'destino'}.
       </div>
@@ -87,6 +173,16 @@ export function MapView({
             {alternativeLabel}
           </span>
         )}
+        {windStretches &&
+          (isCalmWind(windStretches) ? (
+            <span>Viento flojo: no molesta en ningún tramo</span>
+          ) : (
+            <span>
+              Viento: resguardado
+              <i className="legend-wind" aria-hidden="true" />
+              de cara
+            </span>
+          ))}
       </div>
     </div>
   );

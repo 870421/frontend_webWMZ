@@ -1,6 +1,8 @@
 import { useEffect, useMemo } from 'react';
 import { Polyline, useMap } from 'react-leaflet';
 
+import { isCalmWind, windStretchLines } from './routeWind.js';
+
 const FASTEST_STYLE = {
   color: '#40566b',
   dashArray: '8 7',
@@ -110,6 +112,7 @@ export function RouteLayer({
   shadedGeometry,
   selectedRouteType = 'fastest',
   selectedStepGeometry = null,
+  windStretches = null,
 }) {
   const stepPositions = useMemo(
     () => geometryToPositions(selectedStepGeometry),
@@ -117,6 +120,15 @@ export function RouteLayer({
   );
   const fastestPositions = useMemo(() => geometryToPositions(fastestGeometry), [fastestGeometry]);
   const shadedPositions = useMemo(() => geometryToPositions(shadedGeometry), [shadedGeometry]);
+  // «Evitar el viento»: the selected route painted by stretches, from sheltered to wind in the face.
+  const windLines = useMemo(() => {
+    if (!windStretches || isCalmWind(windStretches)) return [];
+    const geometry = selectedRouteType === 'shaded' ? shadedGeometry : fastestGeometry;
+    return windStretchLines(geometry, windStretches).map((line) => ({
+      ...line,
+      positions: geometryToPositions({ type: 'LineString', coordinates: line.coordinates }),
+    }));
+  }, [windStretches, selectedRouteType, shadedGeometry, fastestGeometry]);
   const allPositions = useMemo(
     () => [...fastestPositions, ...shadedPositions],
     [fastestPositions, shadedPositions]
@@ -155,6 +167,22 @@ export function RouteLayer({
           positions={shadedPositions}
         />
       )}
+      {windLines.length > 0 && (
+        // White border under the colours, so the light ones are seen over the map.
+        <Polyline
+          interactive={false}
+          pathOptions={{ ...SHADED_STYLE, color: '#ffffff', opacity: 1, weight: 9 }}
+          positions={windLines.map((line) => line.positions)}
+        />
+      )}
+      {windLines.map((line, index) => (
+        <Polyline
+          key={`wind-${index}`}
+          interactive={false}
+          pathOptions={{ ...SHADED_STYLE, color: line.color, opacity: 1, weight: 6 }}
+          positions={line.positions}
+        />
+      ))}
       {stepPositions.length >= 2 && (
         <Polyline interactive={false} pathOptions={SELECTED_STEP_STYLE} positions={stepPositions} />
       )}

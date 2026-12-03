@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import { MapView } from './MapView.jsx';
 import { MAP_BOUNDS } from './zaragozaArea.js';
@@ -41,6 +41,22 @@ jest.mock('react-leaflet', () => ({
   useMapEvents: jest.fn(),
   TileLayer: ({ url }) => <div data-testid="tile-layer" data-url={url} />,
   ZoomControl: () => <div data-testid="zoom-control" />,
+}));
+
+jest.mock('../map3d/Map3DView.jsx', () => ({
+  __esModule: true,
+  default: ({ center, date, time, shadedGeometry, onClose }) => (
+    <div
+      data-testid="map3d"
+      data-center={`${center.lat},${center.lng}`}
+      data-when={`${date} ${time}`}
+      data-route={shadedGeometry ? 'yes' : 'no'}
+    >
+      <button type="button" onClick={onClose}>
+        Cerrar vista 3D
+      </button>
+    </div>
+  ),
 }));
 
 describe('MapView', () => {
@@ -106,5 +122,59 @@ describe('MapView', () => {
         [41.66, -0.88],
       ])
     );
+  });
+
+  it('opens the 3D view on the route, at the date and time of the sun, and closes it', async () => {
+    const fastestRoute = {
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [-0.89, 41.64],
+          [-0.88, 41.65],
+          [-0.87, 41.66],
+        ],
+      },
+    };
+    render(<MapView fastestRoute={fastestRoute} solarDate="2026-07-15" solarTime="19:00" />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver en 3D el sol y las sombras' }));
+
+    const view = await screen.findByTestId('map3d');
+    expect(view).toHaveAttribute('data-center', '41.65,-0.88');
+    expect(view).toHaveAttribute('data-when', '2026-07-15 19:00');
+    expect(view).toHaveAttribute('data-route', 'yes');
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar vista 3D' }));
+    expect(screen.queryByTestId('map3d')).not.toBeInTheDocument();
+  });
+
+  it('paints the route by wind only after the wind button is pressed', () => {
+    const fastestRoute = {
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [-0.89, 41.64],
+          [-0.88, 41.65],
+          [-0.87, 41.66],
+        ],
+      },
+      windStretches: [
+        { from: 0, to: 1, exposure: 0 },
+        { from: 1, to: 2, exposure: 60 },
+      ],
+    };
+    const { rerender } = render(<MapView fastestRoute={fastestRoute} />);
+    // Without «Evitar el viento» there is no button.
+    expect(screen.queryByRole('button', { name: 'Pintar la ruta según el viento' })).toBeNull();
+
+    rerender(<MapView fastestRoute={fastestRoute} showWind />);
+    const button = screen.getByRole('button', { name: 'Pintar la ruta según el viento' });
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getAllByTestId('route-line')).toHaveLength(1);
+
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    // The route, the white border and the two stretches.
+    expect(screen.getAllByTestId('route-line')).toHaveLength(4);
+    expect(screen.getByText(/resguardado/)).toBeInTheDocument();
   });
 });

@@ -240,4 +240,42 @@ describe('RouteLayer', () => {
       expect.any(Object)
     );
   });
+
+  test('con «Evitar el viento» pinta la ruta elegida por tramos, de resguardado a viento de cara', () => {
+    const geometry = {
+      type: 'LineString',
+      coordinates: [
+        [-0.8891, 41.6488],
+        [-0.882, 41.652],
+        [-0.875, 41.656],
+      ],
+    };
+    const stretches = [
+      { from: 0, to: 1, exposure: 0 },
+      { from: 1, to: 2, exposure: 100 },
+    ];
+
+    render(<RouteLayer fastestGeometry={geometry} windStretches={stretches} />);
+
+    const colours = screen
+      .getAllByTestId('route-line')
+      .map((line) => JSON.parse(line.dataset.options).color);
+    expect(colours).toEqual(['#2faa73', '#ffffff', 'rgb(159, 211, 240)', 'rgb(59, 31, 138)']);
+  });
+
+  test('con viento flojo no pinta tramos', () => {
+    const geometry = {
+      type: 'LineString',
+      coordinates: [
+        [-0.8891, 41.6488],
+        [-0.875, 41.656],
+      ],
+    };
+
+    render(
+      <RouteLayer fastestGeometry={geometry} windStretches={[{ from: 0, to: 1, exposure: 0 }]} />
+    );
+
+    expect(screen.getAllByTestId('route-line')).toHaveLength(1);
+  });
 });
