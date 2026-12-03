@@ -4052,3 +4052,320 @@ input:focus-visible {
 @media (min-width: 56.25rem) and (hover: hover) and (pointer: fine) {
   .guided-start { display: none; }
 }
+
+/* Qué viento se ha usado: el previsto para ese momento o, sin previsión, el de ahora. */
+.result-wind-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Vista 3D (prueba local): botón «3D» bajo el zoom, en la misma columna, y vista a pantalla
+   completa con los edificios en relieve y la sombra que calcula el backend para la hora elegida. */
+.map-3d-button {
+  position: absolute;
+  z-index: 1000;
+  top: calc(1.25rem + 2.75rem + 0.6rem + 81px + 0.6rem);
+  right: calc(1.25rem + 0.125rem);
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(205, 218, 212, 0.9);
+  border-radius: 0.75rem;
+  color: #176d4c;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 0.4rem 1.1rem rgba(27, 55, 46, 0.16);
+  font: 800 0.9rem/1 inherit;
+  cursor: pointer;
+}
+
+.map-3d-button:hover,
+.map-3d-button:focus-visible {
+  color: #ffffff;
+  background: var(--green);
+}
+
+.app-shell:has(.user-menu-dropdown) .map-3d-button { visibility: hidden; }
+
+@media (max-width: 56.24rem) {
+  /* En el móvil el tiempo va bajo el zoom: el botón, debajo del tiempo. */
+  .map-3d-button {
+    top: calc(max(0.5rem, env(safe-area-inset-top)) + 2.75rem + 0.5rem + 5.25rem + 0.5rem + var(--weather-pill-height, 3rem) + 0.5rem);
+    right: calc(0.5rem + 0.125rem);
+  }
+}
+
+.map3d {
+  position: fixed;
+  z-index: 3000;
+  inset: 0;
+  background: #dfe6e2;
+  color: var(--ink);
+}
+
+.map3d-fallback {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.map3d .map3d-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.map3d-header {
+  position: absolute;
+  z-index: 2;
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: 0.75rem;
+  right: calc(0.75rem + 3.25rem);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  pointer-events: none;
+}
+
+.map3d-header h2 {
+  margin: 0;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 0.4rem 1.1rem rgba(27, 55, 46, 0.16);
+  font-size: 0.95rem;
+}
+
+.map3d-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 0.75rem;
+  color: #ffffff;
+  background: var(--ink);
+  font-size: 1.05rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.map3d .maplibregl-ctrl-top-right {
+  top: max(0.25rem, env(safe-area-inset-top));
+}
+
+.map3d-panel {
+  position: absolute;
+  z-index: 2;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 0.6rem;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0.85rem 1rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 0.6rem 1.6rem rgba(27, 55, 46, 0.22);
+}
+
+.map3d-sun {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.map3d-dial {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+.map3d-dial > span {
+  display: block;
+  transform: rotate(var(--angle, 0deg));
+  transition: transform 0.4s ease;
+}
+
+.map3d-dial-sun { color: #b7791f; background: #fff3d1; }
+.map3d-dial-wind { color: #1f6fb2; background: #e3f0fb; }
+
+.map3d-wind {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: -0.25rem;
+  font-size: 0.9rem;
+}
+
+.map3d-loading {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.map3d-controls {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.map3d-play {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--green);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.map3d-time,
+.map3d-date {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.map3d-time input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--green);
+}
+
+.map3d-date input {
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 1px solid #cfdcd6;
+  border-radius: 0.6rem;
+  font: inherit;
+}
+
+.map3d-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.map3d-error { color: #b42318; }
+
+.map3d-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.map3d-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.map3d-swatch {
+  display: block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 0.2rem;
+}
+
+.map3d-swatch-shadow { background: rgba(29, 42, 63, 0.55); }
+.map3d-swatch-building { background: #e9e3d7; border: 1px solid #c9c0ae; }
+.map3d-swatch-tree { background: #4e9a58; border-radius: 50%; }
+.map3d-swatch-route { height: 0.3rem; background: var(--green); }
+
+@media (max-width: 30rem) {
+  .map3d-controls { grid-template-columns: auto 1fr; }
+  .map3d-date { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; }
+}
+
+/* Route by wind: the colours of routeWind.js, from sheltered to wind in the face. */
+.legend-wind {
+  display: inline-block;
+  width: 2.6rem;
+  height: 0.45rem;
+  margin: 0 0.35rem;
+  border-radius: 999px;
+  vertical-align: middle;
+  background: linear-gradient(90deg, rgb(159, 211, 240), rgb(43, 123, 196), rgb(59, 31, 138));
+}
+
+/* Botón «viento», bajo el «3D»: pinta la ruta por tramos según el viento. Solo con «Evitar el
+   viento»; apagado por defecto, para que la ruta se vea con sus colores de siempre. */
+.map-wind-button {
+  position: absolute;
+  z-index: 1000;
+  top: calc(1.25rem + 2.75rem + 0.6rem + 81px + 0.6rem + 42px + 0.6rem);
+  right: calc(1.25rem + 0.125rem);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(205, 218, 212, 0.9);
+  border-radius: 0.75rem;
+  color: #1f6fb2;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 0.4rem 1.1rem rgba(27, 55, 46, 0.16);
+  cursor: pointer;
+}
+
+.map-wind-button svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-wind-button[aria-pressed='true'] {
+  color: #ffffff;
+  background: #1f6fb2;
+}
+
+.app-shell:has(.user-menu-dropdown) .map-wind-button { visibility: hidden; }
+
+@media (max-width: 56.24rem) {
+  .map-wind-button {
+    top: calc(max(0.5rem, env(safe-area-inset-top)) + 2.75rem + 0.5rem + 5.25rem + 0.5rem + var(--weather-pill-height, 3rem) + 0.5rem + 42px + 0.5rem);
+    right: calc(0.5rem + 0.125rem);
+  }
+}
+
+/* Vista 3D: sol, viento y leyenda plegados bajo los controles de la hora. */
+.map3d-more {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.35rem 0;
+  border: 0;
+  border-top: 1px solid rgba(205, 218, 212, 0.8);
+  background: none;
+  color: #176d4c;
+  font: 700 0.85rem/1.2 inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.map3d-more .map3d-loading { font-weight: 400; }
+.map3d-more-arrow { margin-left: auto; }
+.map3d-more .map3d-loading + .map3d-more-arrow { margin-left: 0; }
+
+.map3d-info {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.map3d-info[hidden] { display: none; }

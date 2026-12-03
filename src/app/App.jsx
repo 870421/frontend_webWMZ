@@ -143,9 +143,12 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
   // The answers decide how "Calcular ruta" works and whether a date is asked for: with every answer
   // indifferent only the fastest route is calculated (PBI-18).
   const routeType = hasPreference(preferences) ? 'shaded' : 'fastest';
-  // Only shade and sun depend on the date and time; «Según el tiempo de hoy» is the weather of now.
+  // Shade and sun depend on the date and time, and so does the wind: for another moment of the next
+  // 16 days the backend uses the forecast wind. «Según el tiempo de hoy» is the weather of now.
   const asksSolarDateTime =
-    !routePreferences.byWeather && routeType === 'shaded' && preferences.sunShade !== 'any';
+    !routePreferences.byWeather &&
+    routeType === 'shaded' &&
+    (preferences.sunShade !== 'any' || preferences.avoidWind);
   const alternativeLabel = ALTERNATIVE_LABEL;
   const selectedRouteType =
     routeType === 'shaded' && shownRoute === 'shaded' && routePlanner.shaded ? 'shaded' : 'fastest';
@@ -319,12 +322,15 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
           origin={routePoints.origin}
           fastestRoute={routePlanner.fastest}
           shadedRoute={routePlanner.shaded}
+          showWind={routePlanner.comparison?.weights?.wind > 0}
           alternativeLabel={alternativeLabel}
           selectedRouteType={selectedRouteType}
           selectedStepGeometry={navigation.isActive ? null : selectedStepGeometry}
           navigationPosition={navigation.position}
           followNavigation={navigation.followsPosition}
           onNavigationDrag={navigation.pauseFollowing}
+          solarDate={solarDateTime.date}
+          solarTime={solarDateTime.time}
         />
       }
       sidebar={

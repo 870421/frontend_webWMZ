@@ -44,6 +44,8 @@ export default defineConfig({
       },
     }),
   ],
+  // The MapLibre worker (3D view) is an ES module.
+  worker: { format: 'es' },
   server: {
     port: 5173,
     proxy: {
