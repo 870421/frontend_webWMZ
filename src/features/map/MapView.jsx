@@ -125,6 +125,7 @@ export function MapView({
         <button
           type="button"
           className="map-side-button map-3d-button"
+          data-tour="map-3d"
           onClick={open3d}
           aria-label="Ver en 3D el sol y las sombras"
           title="Ver en 3D el sol y las sombras"
@@ -135,6 +136,7 @@ export function MapView({
           <button
             type="button"
             className="map-side-button map-wind-button"
+            data-tour="map-wind"
             aria-pressed={isWindShown}
             onClick={() => setIsWindShown((shown) => !shown)}
             aria-label="Pintar la ruta según el viento"

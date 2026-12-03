@@ -44,6 +44,22 @@ export const TOUR_STEPS = [
     text: 'Al calcular verás algo así: tu ruta, cuánto tarda y por qué te conviene. Las tarjetas la comparan con la más rápida (tócalas) y en «Ver detalle» están los datos. Pruébalo:',
   },
   {
+    // The 3D view of the sun and the shadows (#219), in the column of buttons of the map.
+    id: 'map-3d',
+    target: '[data-tour="map-3d"]',
+    title: 'Sol y sombras en 3D',
+    text: 'Pulsa «3D» para ver los edificios, los árboles y sus sombras alrededor de tu ruta. Mueve la hora o pulsa ▶ para ver cómo cambian las sombras a lo largo del día, o elige otro día. En «Ver sol, viento y leyenda» tienes dónde está el sol y el viento previsto.',
+  },
+  {
+    // The wind of the route (#220): the button only exists after a route with «Evitar el viento», so
+    // without it the step points at «3D», right above the place where it appears.
+    id: 'map-wind',
+    target: '[data-tour="map-wind"]',
+    fallback: '[data-tour="map-3d"]',
+    title: 'Tu ruta y el viento',
+    text: 'Si calculas la ruta con «Evitar el viento», aparece este botón debajo de «3D». Púlsalo para ver en el mapa el viento que te encontrarás en cada tramo de tu ruta, y vuelve a pulsarlo para verla como siempre.',
+  },
+  {
     id: 'start-navigation',
     target: '[data-tour="start-navigation"]',
     fallback: '[data-tour="calculate-route"]',
