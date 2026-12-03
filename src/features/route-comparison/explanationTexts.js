@@ -155,3 +155,28 @@ export function suggestionText(suggestion) {
       return null;
   }
 }
+
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+/**
+ * Which wind the route used, when wind was asked: the forecast of that moment, the current one for a
+ * route of now, or the current one because there is no forecast for that day (past days, more than
+ * 15 days ahead). Nothing for a wind given in the request.
+ */
+export function windNote(comparison) {
+  if (!answersOf(comparison).avoidWind) return null;
+  const { wind } = comparison;
+  if (wind?.source === 'forecast' && typeof wind.time === 'string') {
+    const [date, hour] = wind.time.split('T');
+    const [, month, day] = date.split('-').map(Number);
+    const speed = Math.round(wind.speedKmh);
+    return `Viento previsto para el ${day} ${MONTHS[month - 1]} a las ${hour}: ${speed} km/h.`;
+  }
+  if (wind?.forecastUnavailable) {
+    return 'No hay previsión del viento para ese día: se ha usado el viento de ahora.';
+  }
+  if (wind?.source === 'open-meteo' && Number.isFinite(wind.speedKmh)) {
+    return `Viento de ahora: ${Math.round(wind.speedKmh)} km/h.`;
+  }
+  return null;
+}

@@ -1,5 +1,5 @@
 import { comfortLevel, levelText, routeLevels } from './comfortLevels.js';
-import { explanationReasons, suggestionText } from './explanationTexts.js';
+import { explanationReasons, suggestionText, windNote } from './explanationTexts.js';
 
 const route = (duration, shade = 50, wind = 30, green = 20) => ({
   duration,
@@ -128,5 +128,35 @@ describe('explanation texts (PBI-19, ADR-038)', () => {
     [null, null],
   ])('suggests %j', (suggestion, text) => {
     expect(suggestionText(suggestion)).toEqual(text);
+  });
+});
+
+describe('wind used by the route', () => {
+  const withWind = (wind, avoidWind = true) => ({
+    preferences: { sunShade: 'shade', avoidWind, preferParks: false },
+    wind,
+  });
+
+  it('says the forecast wind of another moment', () => {
+    expect(
+      windNote(withWind({ source: 'forecast', time: '2026-12-05T18:00', speedKmh: 24.6 }))
+    ).toBe('Viento previsto para el 5 dic a las 18:00: 25 km/h.');
+  });
+
+  it('says the current wind was used when there is no forecast for that day', () => {
+    expect(windNote(withWind({ source: 'open-meteo', forecastUnavailable: true }))).toBe(
+      'No hay previsión del viento para ese día: se ha usado el viento de ahora.'
+    );
+  });
+
+  it('says the current wind for a route of now', () => {
+    expect(
+      windNote(withWind({ source: 'open-meteo', time: '2026-12-04T10:00', speedKmh: 12.4 }))
+    ).toBe('Viento de ahora: 12 km/h.');
+  });
+
+  it('says nothing without wind asked or with the wind of the request', () => {
+    expect(windNote(withWind({ source: 'forecast', time: '2026-12-05T18:00' }, false))).toBeNull();
+    expect(windNote(withWind({ source: 'request', speedKmh: 30 }))).toBeNull();
   });
 });

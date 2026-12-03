@@ -654,6 +654,17 @@ describe('App', () => {
       );
     });
 
+    it('asks for date and time with «Evitar el viento»: the wind of that moment is forecast', async () => {
+      const user = userEvent.setup();
+      render(<App />);
+
+      expect(screen.queryByLabelText('Hora')).not.toBeInTheDocument();
+      await user.click(await screen.findByRole('checkbox', { name: 'Evitar el viento' }));
+
+      expect(screen.getByLabelText('Fecha')).toBeInTheDocument();
+      expect(screen.getByLabelText('Hora')).toBeInTheDocument();
+    });
+
     it('calculates a parks route without asking for date and time (PBI-10 phase B)', async () => {
       const user = userEvent.setup();
       getPreferredRouteComparison.mockReturnValue(new Promise(() => {}));

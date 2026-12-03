@@ -6,7 +6,12 @@ import {
   formatRouteDuration,
 } from '../routing/RouteSummary.jsx';
 import { comfortLevel, factorPercentage } from './comfortLevels.js';
-import { askedImprovement, explanationReasons, suggestionText } from './explanationTexts.js';
+import {
+  askedImprovement,
+  explanationReasons,
+  suggestionText,
+  windNote,
+} from './explanationTexts.js';
 import { LevelBar } from './LevelBar.jsx';
 
 /*
@@ -144,8 +149,8 @@ function DetailTable({ comparison, alternativeLabel }) {
         </tbody>
       </table>
       <p className="result-detail-note">
-        La sombra se calcula con la posición del Sol en la fecha y hora elegidas, y el viento con
-        los datos de Open-Meteo.
+        La sombra se calcula con la posición del Sol en la fecha y hora elegidas, y el viento con la
+        previsión de Open-Meteo para ese momento (el de ahora si no hay previsión).
       </p>
       {Number.isInteger(search?.unique) && Number.isInteger(search?.eligible) && (
         <p className="result-detail-note">
@@ -256,6 +261,7 @@ export function RouteResult({
   const kind = answersOf(comparison).sunShade;
   const suggestion = comparison.explanation?.suggestion;
   const factors = cardFactors(comparison);
+  const usedWind = windNote(comparison);
 
   return (
     <section className="panel-section route-result" aria-labelledby="route-result-title">
@@ -272,6 +278,7 @@ export function RouteResult({
           ))}
         </ul>
       )}
+      {usedWind && <p className="result-wind-note">{usedWind}</p>}
 
       {hasAlternative && !showsAlternative && (
         <ul className="result-reasons" aria-label="Si vas por la más rápida">

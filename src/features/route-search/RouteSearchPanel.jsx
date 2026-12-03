@@ -429,7 +429,7 @@ export function RouteSearchPanel({
     <>
       <div data-tour="preferences">{preferences}</div>
       {asksSolarDateTime && (
-        <div className="solar-date-time" aria-label="Momento para estimar la sombra">
+        <div className="solar-date-time" aria-label="Momento de la ruta">
           <label>
             Fecha
             <input
